@@ -58,3 +58,13 @@ export function IconeSair({ className }: IconeProps) {
     </svg>
   );
 }
+
+export function IconePesquisador({ className }: IconeProps) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="8" cy="6.5" r="2.8" />
+      <path d="M2.8 16.5c0-2.9 2.3-5 5.2-5 1.2 0 2.3.3 3.2.9" strokeLinecap="round" />
+      <path d="M15 11.5v5M12.5 14h5" strokeLinecap="round" />
+    </svg>
+  );
+}

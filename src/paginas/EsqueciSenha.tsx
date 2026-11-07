@@ -5,11 +5,7 @@ import { ApiError } from '../api/client';
 import { redefinirSenha } from '../api/autenticacao';
 import { CampoSenha } from '../componentes/CampoSenha';
 import { LayoutAutenticacao } from '../layout/LayoutAutenticacao';
-
-// Mesma regra validada pelo backend (src/utils/senha.ts).
-function senhaAtendeRegra(senha: string): boolean {
-  return senha.length >= 8 && /[a-zA-Z]/.test(senha) && /[0-9]/.test(senha);
-}
+import { MENSAGEM_REGRA_SENHA, senhaAtendeRegra } from '../utils/senha';
 
 export function EsqueciSenha() {
   const [email, setEmail] = React.useState('');
@@ -24,7 +20,7 @@ export function EsqueciSenha() {
     setErro(null);
 
     if (!senhaAtendeRegra(novaSenha)) {
-      setErro('A senha deve ter pelo menos 8 caracteres, com letras e números.');
+      setErro(MENSAGEM_REGRA_SENHA);
       return;
     }
     if (novaSenha !== confirmacao) {
