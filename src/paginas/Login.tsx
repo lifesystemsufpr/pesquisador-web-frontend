@@ -2,15 +2,15 @@ import React from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 import { ApiError } from '../api/client';
-import { loginPesquisador, obterSessao, salvarSessao } from '../api/autenticacao';
+import { login, obterSessao, rotaInicial, salvarSessao } from '../api/autenticacao';
 import { CampoSenha } from '../componentes/CampoSenha';
 import { LayoutAutenticacao } from '../layout/LayoutAutenticacao';
 
 export function Login() {
   const navigate = useNavigate();
   const location = useLocation();
-  // Página que o pesquisador tentou abrir antes de ser mandado para o login.
-  const origem = (location.state as { origem?: string } | null)?.origem ?? '/dashboard';
+  // Página que o usuário tentou abrir antes de ser mandado para o login.
+  const origem = (location.state as { origem?: string } | null)?.origem;
   const [email, setEmail] = React.useState('');
   const [senha, setSenha] = React.useState('');
   const [entrando, setEntrando] = React.useState(false);
@@ -21,9 +21,11 @@ export function Login() {
     setErro(null);
     setEntrando(true);
     try {
-      const pesquisador = await loginPesquisador({ email: email.trim(), senha });
-      salvarSessao(pesquisador);
-      navigate(origem, { replace: true });
+      const usuario = await login({ email: email.trim(), senha });
+      salvarSessao(usuario);
+      // Só volta para a página de origem se ela pertencer ao perfil que entrou.
+      const origemDoPerfil = origem && origem.startsWith('/admin') === (usuario.tipo === 'ADMIN');
+      navigate(origemDoPerfil ? origem : rotaInicial(usuario), { replace: true });
     } catch (erroCapturado) {
       setErro(erroCapturado instanceof ApiError ? erroCapturado.message : 'Não foi possível entrar. Tente novamente.');
     } finally {
@@ -31,8 +33,9 @@ export function Login() {
     }
   };
 
-  if (obterSessao()) {
-    return <Navigate to="/dashboard" replace />;
+  const sessao = obterSessao();
+  if (sessao) {
+    return <Navigate to={rotaInicial(sessao)} replace />;
   }
 
   return (

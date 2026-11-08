@@ -73,18 +73,28 @@ export interface TreinoDetalhe {
   exercicios: ExercicioVinculado[];
 }
 
-export interface LoginPesquisadorRequest {
+export interface LoginRequest {
   email: string;
   senha: string;
 }
 
-/** Dados do pesquisador retornados pelo backend após o login. */
-export interface PesquisadorLogado {
+interface UsuarioLogadoBase {
   usuarioId: number;
-  pesquisadorId: number;
   nome: string;
   email: string;
 }
+
+export interface AdminLogado extends UsuarioLogadoBase {
+  tipo: 'ADMIN';
+}
+
+export interface PesquisadorLogado extends UsuarioLogadoBase {
+  tipo: 'PESQUISADOR';
+  pesquisadorId: number;
+}
+
+/** Usuário retornado pelo login da área web; `tipo` define as telas que ele acessa. */
+export type UsuarioLogado = AdminLogado | PesquisadorLogado;
 
 export interface RedefinirSenhaPesquisadorRequest {
   email: string;
@@ -93,4 +103,19 @@ export interface RedefinirSenhaPesquisadorRequest {
 
 export interface MensagemApi {
   message: string;
+}
+
+export interface CadastroPesquisadorRequest {
+  nome: string;
+  email: string;
+  universidade: string;
+  senha: string;
+}
+
+export interface PesquisadorCadastrado {
+  pesquisadorId: number;
+  usuarioId: number;
+  nome: string;
+  email: string;
+  universidade: string;
 }

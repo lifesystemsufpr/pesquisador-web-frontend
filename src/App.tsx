@@ -1,6 +1,11 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
+import { obterSessao, rotaInicial } from './api/autenticacao';
+import { LayoutAdmin } from './layout/LayoutAdmin';
 import { LayoutPrincipal } from './layout/LayoutPrincipal';
+import { AdminInicio } from './paginas/admin/AdminInicio';
+import { CadastroParticipante } from './paginas/admin/CadastroParticipante';
+import { CadastroPesquisador } from './paginas/admin/CadastroPesquisador';
 import { Categorias } from './paginas/Categorias';
 import { Dashboard } from './paginas/Dashboard';
 import { EsqueciSenha } from './paginas/EsqueciSenha';
@@ -9,6 +14,12 @@ import { Login } from './paginas/Login';
 import { Participantes } from './paginas/Participantes';
 import { Treinos } from './paginas/Treinos';
 import { TreinoFormulario } from './paginas/treinos/TreinoFormulario';
+
+// Leva cada perfil para a sua tela inicial (ou ao login, sem sessão).
+function RedirecionarInicio() {
+  const usuario = obterSessao();
+  return <Navigate to={usuario ? rotaInicial(usuario) : '/login'} replace />;
+}
 
 function App() {
   return (
@@ -25,10 +36,15 @@ function App() {
           <Route path="/participantes" element={<Participantes />} />
         </Route>
 
+        <Route path="/admin" element={<LayoutAdmin />}>
+          <Route index element={<AdminInicio />} />
+          <Route path="pesquisadores/novo" element={<CadastroPesquisador />} />
+          <Route path="participantes/novo" element={<CadastroParticipante />} />
+        </Route>
+
         <Route path="/login" element={<Login />} />
         <Route path="/esqueci-senha" element={<EsqueciSenha />} />
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<RedirecionarInicio />} />
       </Routes>
     </BrowserRouter>
   );

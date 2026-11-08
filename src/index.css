@@ -989,3 +989,235 @@ body {
   background: var(--azul-sidebar-ativo);
   color: #ffffff;
 }
+
+/* Área do administrador */
+
+.admin {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin__topo {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 28px;
+  background: var(--azul-sidebar);
+  color: #ffffff;
+}
+
+.admin__marca {
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.admin__usuario {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin__usuario-dados {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 0;
+}
+
+.admin__usuario-nome {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.admin__usuario-email {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.7);
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin__sair {
+  display: flex;
+  padding: 8px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+}
+
+.admin__sair:hover {
+  background: var(--azul-sidebar-ativo);
+  color: #ffffff;
+}
+
+.admin__sair svg {
+  width: 20px;
+  height: 20px;
+}
+
+.admin__pagina {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 28px;
+}
+
+.admin__titulo {
+  margin: 0 0 6px;
+  font-size: 24px;
+}
+
+.admin__subtitulo {
+  margin: 0;
+  color: var(--texto-secundario);
+  font-size: 15px;
+}
+
+.admin__voltar {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--azul);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin__voltar:hover {
+  text-decoration: underline;
+}
+
+/* Home do admin: título e botões centralizados na área abaixo do topo. */
+.admin-inicio {
+  min-height: calc(100vh - 140px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* Desloca o bloco um pouco acima do centro exato da tela. */
+  padding-bottom: 12vh;
+  text-align: center;
+}
+
+.admin-acoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 360px));
+  justify-content: center;
+  gap: 28px;
+  width: 100%;
+  margin-top: 36px;
+}
+
+.admin-acao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 40px 32px;
+  background: #ffffff;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  box-shadow: var(--sombra-cartao);
+  color: var(--texto);
+  text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.admin-acao:hover,
+.admin-acao:focus-visible {
+  border-color: var(--azul);
+  transform: translateY(-2px);
+}
+
+.admin-acao__icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 8px;
+  border-radius: 18px;
+  background: #e8edfe;
+  color: var(--azul);
+}
+
+.admin-acao__icone svg {
+  width: 36px;
+  height: 36px;
+}
+
+.admin-acao__titulo {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.admin-acao__descricao {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--texto-secundario);
+}
+
+.admin-formulario {
+  max-width: 640px;
+}
+
+.admin-formulario__cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 28px;
+}
+
+.admin-formulario__grade {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.admin-formulario__dica {
+  margin: -8px 0 0;
+  font-size: 13px;
+  color: var(--texto-secundario);
+}
+
+.admin-formulario__acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.admin-formulario__acoes .botao {
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .admin__topo,
+  .admin__pagina {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .admin__usuario-dados {
+    display: none;
+  }
+
+  .admin-formulario__grade {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-acoes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
