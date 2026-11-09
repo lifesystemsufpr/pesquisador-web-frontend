@@ -1,7 +1,62 @@
+import React from 'react';
 import { Link } from 'react-router-dom';
 
-// Espaço reservado: o cadastro de participante é desenvolvido em outra frente.
+import { ApiError } from '../../api/client';
+import { cadastrarParticipante } from '../../api/participantes';
+import { CampoSenha } from '../../componentes/CampoSenha';
+import type { ParticipanteCadastrado } from '../../types/api';
+import { apenasDigitosCpf, cpfValido, formatarCpf } from '../../utils/cpf';
+import { MENSAGEM_REGRA_SENHA, senhaAtendeRegra } from '../../utils/senha';
+
+const FORMULARIO_VAZIO = { nome: '', cpf: '', email: '', senha: '', confirmacao: '' };
+
 export function CadastroParticipante() {
+  const [formulario, setFormulario] = React.useState(FORMULARIO_VAZIO);
+  const [salvando, setSalvando] = React.useState(false);
+  const [erro, setErro] = React.useState<string | null>(null);
+  const [cadastrado, setCadastrado] = React.useState<ParticipanteCadastrado | null>(null);
+
+  const atualizar = (campo: keyof typeof FORMULARIO_VAZIO) => (valor: string) =>
+    setFormulario((atual) => ({ ...atual, [campo]: valor }));
+
+  const handleSubmit = async (evento: React.FormEvent) => {
+    evento.preventDefault();
+    setErro(null);
+
+    if (!cpfValido(formulario.cpf)) {
+      setErro('Informe um CPF válido.');
+      return;
+    }
+    if (!senhaAtendeRegra(formulario.senha)) {
+      setErro(MENSAGEM_REGRA_SENHA);
+      return;
+    }
+    if (formulario.senha !== formulario.confirmacao) {
+      setErro('As senhas não coincidem.');
+      return;
+    }
+
+    setSalvando(true);
+    try {
+      const participante = await cadastrarParticipante({
+        nome: formulario.nome.trim(),
+        cpf: apenasDigitosCpf(formulario.cpf),
+        email: formulario.email.trim(),
+        senha: formulario.senha,
+      });
+      setCadastrado(participante);
+    } catch (erroCapturado) {
+      setErro(erroCapturado instanceof ApiError ? erroCapturado.message : 'Não foi possível cadastrar o participante.');
+    } finally {
+      setSalvando(false);
+    }
+  };
+
+  const cadastrarOutro = () => {
+    setFormulario(FORMULARIO_VAZIO);
+    setCadastrado(null);
+  };
+
   return (
     <div className="admin-formulario">
       <Link to="/admin" className="admin__voltar">
@@ -9,9 +64,90 @@ export function CadastroParticipante() {
       </Link>
       <h1 className="admin__titulo">Cadastrar participante</h1>
 
-      <div className="cartao admin-formulario__cartao">
-        <p className="admin__subtitulo">O cadastro de participantes ainda está em desenvolvimento.</p>
-      </div>
+      {cadastrado ? (
+        <div className="cartao admin-formulario__cartao">
+          <p className="login__sucesso">
+            <strong>{cadastrado.nome}</strong> foi cadastrado(a) com sucesso. O acesso ao aplicativo é feito com o CPF{' '}
+            <strong>{formatarCpf(cadastrado.cpf)}</strong> e a senha definida aqui.
+          </p>
+          <div className="admin-formulario__acoes">
+            <Link to="/admin" className="botao botao--contorno">
+              Voltar ao início
+            </Link>
+            <button type="button" className="botao botao--primario" onClick={cadastrarOutro}>
+              Cadastrar outro participante
+            </button>
+          </div>
+        </div>
+      ) : (
+        <form className="cartao admin-formulario__cartao" onSubmit={handleSubmit}>
+          <label className="campo">
+            Nome completo
+            <input
+              type="text"
+              value={formulario.nome}
+              onChange={(evento) => atualizar('nome')(evento.target.value)}
+              autoComplete="off"
+              autoFocus
+              required
+            />
+          </label>
+
+          <label className="campo">
+            CPF
+            <input
+              type="text"
+              inputMode="numeric"
+              value={formulario.cpf}
+              onChange={(evento) => atualizar('cpf')(formatarCpf(evento.target.value))}
+              placeholder="000.000.000-00"
+              autoComplete="off"
+              required
+            />
+          </label>
+
+          <label className="campo">
+            Email
+            <input
+              type="email"
+              value={formulario.email}
+              onChange={(evento) => atualizar('email')(evento.target.value)}
+              placeholder="nome@email.com"
+              autoComplete="off"
+              required
+            />
+          </label>
+
+          <div className="admin-formulario__grade">
+            <CampoSenha
+              rotulo="Senha"
+              valor={formulario.senha}
+              onChange={atualizar('senha')}
+              autoComplete="new-password"
+            />
+            <CampoSenha
+              rotulo="Confirmar senha"
+              valor={formulario.confirmacao}
+              onChange={atualizar('confirmacao')}
+              autoComplete="new-password"
+            />
+          </div>
+          <p className="admin-formulario__dica">
+            O participante entra no aplicativo com o CPF e esta senha. Pelo menos 8 caracteres, com letras e números.
+          </p>
+
+          {erro ? <p className="pagina__erro login__erro">{erro}</p> : null}
+
+          <div className="admin-formulario__acoes">
+            <Link to="/admin" className="botao botao--contorno">
+              Cancelar
+            </Link>
+            <button type="submit" className="botao botao--primario" disabled={salvando}>
+              {salvando ? 'Cadastrando...' : 'Cadastrar participante'}
+            </button>
+          </div>
+        </form>
+      )}
     </div>
   );
 }

@@ -151,6 +151,7 @@ export function SelecaoExerciciosTreino({
                     <td>
                       <input
                         type="checkbox"
+                        className="tabela__checkbox"
                         checked={selecionados.has(exercicio.id) || jaVinculado}
                         disabled={jaVinculado}
                         onChange={() => alternarSelecao(exercicio)}

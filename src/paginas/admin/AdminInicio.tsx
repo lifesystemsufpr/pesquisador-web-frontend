@@ -7,13 +7,13 @@ const acoes = [
   {
     rota: '/admin/participantes/novo',
     titulo: 'Cadastrar participante',
-    descricao: 'Cadastre um participante para usar o aplicativo de treinos.',
+    descricao: 'Crie o acesso de um participante ao aplicativo de treinos, com nome, CPF, email e senha.',
     Icone: IconeUsuarios,
   },
   {
     rota: '/admin/pesquisadores/novo',
     titulo: 'Cadastrar pesquisador',
-    descricao: 'Crie o acesso de um pesquisador à área web, com nome, email, universidade e senha.',
+    descricao: 'Crie o acesso de um pesquisador à área web, com nome, email e senha.',
     Icone: IconePesquisador,
   },
 ];

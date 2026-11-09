@@ -232,6 +232,106 @@
   text-align: center;
 }
 
+.tabela__select {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--borda);
+  background: #fff;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--texto);
+}
+
+.tabela__checkbox {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  vertical-align: middle;
+  accent-color: var(--azul);
+  cursor: pointer;
+}
+
+.tabela__checkbox:disabled {
+  cursor: not-allowed;
+}
+
+.tabela th.tabela__coluna-checkbox,
+.tabela td.tabela__coluna-checkbox {
+  width: 44px;
+  text-align: center;
+}
+
+.tabela__linha--selecionada td {
+  background: #eef2fe;
+}
+
+/* Edição em lote no formulário de treino */
+.edicao-lote__dica {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--texto-secundario);
+}
+
+.edicao-lote {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid #c9d4fb;
+  border-radius: 12px;
+  background: #f5f7ff;
+}
+
+.edicao-lote__cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.edicao-lote__cabecalho span {
+  font-size: 13px;
+  color: var(--texto-secundario);
+}
+
+.edicao-lote__campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.edicao-lote__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.edicao-lote__campo input,
+.edicao-lote__campo select {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--borda);
+  background: #fff;
+  font-size: 14px;
+  font-weight: 400;
+  font-family: inherit;
+  color: var(--texto);
+}
+
+.edicao-lote__erro {
+  margin: 0;
+}
+
+.edicao-lote__acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
 .tabela__linha-transicao td {
   background: #f8fafc;
   padding: 10px 12px;

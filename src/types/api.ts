@@ -8,6 +8,18 @@ export interface Categoria {
   nome: string;
 }
 
+/** Opções de velocidade de reprodução do vídeo de um exercício no treino (1 = original). */
+export const VELOCIDADES_EXECUCAO: { valor: number; rotulo: string }[] = [
+  { valor: 0.25, rotulo: '0,25x' },
+  { valor: 0.5, rotulo: '0,5x' },
+  { valor: 0.75, rotulo: '0,75x' },
+  { valor: 1, rotulo: '1x (original)' },
+  { valor: 1.25, rotulo: '1,25x' },
+  { valor: 1.5, rotulo: '1,5x' },
+  { valor: 1.75, rotulo: '1,75x' },
+  { valor: 2, rotulo: '2x' },
+];
+
 export interface Exercicio {
   id: number;
   nome: string;
@@ -29,6 +41,8 @@ export interface ExercicioVinculado {
   descansoSegundos: number;
   descansoTransicaoSegundos: number;
   multiplicadorVelocidade: number;
+  /** Velocidade de reprodução do vídeo deste exercício no app (1 = original). */
+  velocidadeExecucao: number;
 }
 
 /** Exercício vinculado enriquecido com nome/categoria para exibição (resolvidos no front a partir da Biblioteca de Exercícios já carregada, não vêm do backend). */
@@ -86,6 +100,8 @@ interface UsuarioLogadoBase {
 
 export interface AdminLogado extends UsuarioLogadoBase {
   tipo: 'ADMIN';
+  /** Token de sessão enviado em `Authorization: Bearer` nas rotas de administrador. */
+  token: string;
 }
 
 export interface PesquisadorLogado extends UsuarioLogadoBase {
@@ -108,7 +124,6 @@ export interface MensagemApi {
 export interface CadastroPesquisadorRequest {
   nome: string;
   email: string;
-  universidade: string;
   senha: string;
 }
 
@@ -117,5 +132,20 @@ export interface PesquisadorCadastrado {
   usuarioId: number;
   nome: string;
   email: string;
-  universidade: string;
+}
+
+export interface CadastroParticipanteRequest {
+  nome: string;
+  cpf: string;
+  email: string;
+  senha: string;
+}
+
+export interface ParticipanteCadastrado {
+  participanteId: number;
+  usuarioId: number;
+  nome: string;
+  email: string;
+  cpf: string;
+  dataAdesao: string;
 }

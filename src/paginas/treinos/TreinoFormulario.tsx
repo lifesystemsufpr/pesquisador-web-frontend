@@ -10,6 +10,7 @@ import { IconeLixeira } from '../../componentes/icones';
 import { ModalConfirmacaoSaida } from '../exercicios/ModalConfirmacaoSaida';
 import { ModalSucessoTreino } from './ModalSucessoTreino';
 import { SelecaoExerciciosTreino } from './SelecaoExerciciosTreino';
+import { VELOCIDADES_EXECUCAO } from '../../types/api';
 import type {
   Categoria,
   Exercicio,
@@ -42,6 +43,35 @@ function temposerieParaMultiplicador(segundos: number): number {
 
 function multiplicadorParaTemposerie(multiplicadorVelocidade: number): number {
   return Math.round(TEMPO_BASE_SEGUNDOS_POR_SERIE / multiplicadorVelocidade);
+}
+
+/** Campos da edição em lote; string vazia significa "manter o valor atual". */
+type CamposEdicaoLote = {
+  series: string;
+  tempoSerie: string;
+  descanso: string;
+  descansoTransicao: string;
+  velocidade: string;
+};
+
+const EDICAO_LOTE_VAZIA: CamposEdicaoLote = {
+  series: '',
+  tempoSerie: '',
+  descanso: '',
+  descansoTransicao: '',
+  velocidade: '',
+};
+
+/** Campos numéricos são de texto (sem as setas do navegador): descarta o que não for dígito. */
+function apenasDigitos(valor: string): string {
+  return valor.replace(/\D/g, '');
+}
+
+/** Converte o texto de um campo do lote: `undefined` se vazio, `null` se inválido. */
+function lerNumeroLote(valor: string, minimo: number): number | undefined | null {
+  if (valor.trim() === '') return undefined;
+  const numero = Number(valor);
+  return Number.isInteger(numero) && numero >= minimo ? numero : null;
 }
 
 /**
@@ -77,6 +107,11 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
   const [sucessoAberto, setSucessoAberto] = React.useState(false);
   const [salvando, setSalvando] = React.useState(false);
   const [erro, setErro] = React.useState<string | null>(null);
+
+  // Edição em lote: exercícios marcados na tabela recebem os mesmos valores de uma vez.
+  const [selecionadosLote, setSelecionadosLote] = React.useState<Set<number>>(() => new Set());
+  const [camposLote, setCamposLote] = React.useState<CamposEdicaoLote>(EDICAO_LOTE_VAZIA);
+  const [erroLote, setErroLote] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     listarCategorias().then(setCategorias).catch(() => undefined);
@@ -152,6 +187,7 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
         descansoSegundos: 30,
         descansoTransicaoSegundos: 30,
         multiplicadorVelocidade: temposerieParaMultiplicador(30),
+        velocidadeExecucao: 1,
       }));
     setExercicios((atual) => [...atual, ...novos]);
     setModificado(true);
@@ -160,7 +196,73 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
 
   function removerExercicio(exercicioId: number) {
     setExercicios((atual) => atual.filter((e) => e.exercicioId !== exercicioId));
+    setSelecionadosLote((atual) => {
+      const novo = new Set(atual);
+      novo.delete(exercicioId);
+      return novo;
+    });
     setModificado(true);
+  }
+
+  const todosSelecionadosLote =
+    exercicios.length > 0 && exercicios.every((e) => selecionadosLote.has(e.exercicioId));
+  const algunsSelecionadosLote = !todosSelecionadosLote && selecionadosLote.size > 0;
+  const algumCampoLotePreenchido = Object.values(camposLote).some((valor) => valor.trim() !== '');
+
+  function alternarSelecaoLote(exercicioId: number) {
+    setSelecionadosLote((atual) => {
+      const novo = new Set(atual);
+      if (novo.has(exercicioId)) novo.delete(exercicioId);
+      else novo.add(exercicioId);
+      return novo;
+    });
+  }
+
+  function alternarTodosLote() {
+    setSelecionadosLote(todosSelecionadosLote ? new Set() : new Set(exercicios.map((e) => e.exercicioId)));
+  }
+
+  function atualizarCampoLote(campo: keyof CamposEdicaoLote, valor: string) {
+    setCamposLote((atual) => ({ ...atual, [campo]: valor }));
+    setErroLote(null);
+  }
+
+  function cancelarEdicaoLote() {
+    setSelecionadosLote(new Set());
+    setCamposLote(EDICAO_LOTE_VAZIA);
+    setErroLote(null);
+  }
+
+  function aplicarEdicaoLote() {
+    const series = lerNumeroLote(camposLote.series, 1);
+    const tempoSerie = lerNumeroLote(camposLote.tempoSerie, 1);
+    const descanso = lerNumeroLote(camposLote.descanso, 0);
+    const descansoTransicao = lerNumeroLote(camposLote.descansoTransicao, 0);
+    const velocidade = camposLote.velocidade === '' ? undefined : Number(camposLote.velocidade);
+
+    if (series === null) return setErroLote('Séries deve ser um número inteiro maior que zero.');
+    if (tempoSerie === null) return setErroLote('Tempo de série deve ser um número inteiro maior que zero.');
+    if (descanso === null) return setErroLote('Descanso entre séries deve ser um número inteiro maior ou igual a zero.');
+    if (descansoTransicao === null) {
+      return setErroLote('Descanso entre exercícios deve ser um número inteiro maior ou igual a zero.');
+    }
+
+    setExercicios((atual) =>
+      atual.map((e) =>
+        selecionadosLote.has(e.exercicioId)
+          ? {
+              ...e,
+              ...(series !== undefined ? { series } : {}),
+              ...(tempoSerie !== undefined ? { multiplicadorVelocidade: temposerieParaMultiplicador(tempoSerie) } : {}),
+              ...(descanso !== undefined ? { descansoSegundos: descanso } : {}),
+              ...(descansoTransicao !== undefined ? { descansoTransicaoSegundos: descansoTransicao } : {}),
+              ...(velocidade !== undefined ? { velocidadeExecucao: velocidade } : {}),
+            }
+          : e,
+      ),
+    );
+    setModificado(true);
+    cancelarEdicaoLote();
   }
 
   function atualizarSeries(exercicioId: number, series: number) {
@@ -177,6 +279,13 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
 
   function atualizarTemposerieExercicio(exercicioId: number, temposerieSegundos: number) {
     atualizarVelocidade(exercicioId, temposerieParaMultiplicador(temposerieSegundos));
+  }
+
+  function atualizarVelocidadeExecucao(exercicioId: number, velocidadeExecucao: number) {
+    setExercicios((atual) =>
+      atual.map((e) => (e.exercicioId === exercicioId ? { ...e, velocidadeExecucao } : e)),
+    );
+    setModificado(true);
   }
 
   function atualizarDescansoExercicio(exercicioId: number, descansoSegundos: number) {
@@ -421,6 +530,113 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
             ) : null}
           </div>
 
+          {!somenteLeitura && exercicios.length > 1 && selecionadosLote.size === 0 ? (
+            <p className="edicao-lote__dica">
+              Marque os exercícios na primeira coluna para alterar séries, tempos e velocidade de vários ao mesmo tempo.
+            </p>
+          ) : null}
+
+          {!somenteLeitura && selecionadosLote.size > 0 ? (
+            <div
+              className="edicao-lote"
+              role="group"
+              aria-label="Editar exercícios selecionados"
+              onKeyDown={(evento) => {
+                // Enter aqui aplica o lote em vez de enviar (salvar) o formulário do treino.
+                if (evento.key === 'Enter') {
+                  evento.preventDefault();
+                  if (algumCampoLotePreenchido) aplicarEdicaoLote();
+                }
+              }}
+            >
+              <div className="edicao-lote__cabecalho">
+                <strong>
+                  {selecionadosLote.size === 1
+                    ? '1 exercício selecionado'
+                    : `${selecionadosLote.size} exercícios selecionados`}
+                </strong>
+                <span>Preencha só o que quer alterar. Campos vazios mantêm o valor atual.</span>
+              </div>
+
+              <div className="edicao-lote__campos">
+                <label className="edicao-lote__campo">
+                  Séries
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="Manter"
+                    value={camposLote.series}
+                    onChange={(e) => atualizarCampoLote('series', apenasDigitos(e.target.value))}
+                  />
+                </label>
+                <label className="edicao-lote__campo">
+                  Tempo de Série (s)
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="Manter"
+                    value={camposLote.tempoSerie}
+                    onChange={(e) => atualizarCampoLote('tempoSerie', apenasDigitos(e.target.value))}
+                  />
+                </label>
+                <label className="edicao-lote__campo">
+                  Descanso entre Séries (s)
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="Manter"
+                    value={camposLote.descanso}
+                    onChange={(e) => atualizarCampoLote('descanso', apenasDigitos(e.target.value))}
+                  />
+                </label>
+                <label className="edicao-lote__campo">
+                  Descanso entre Exercícios (s)
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="Manter"
+                    value={camposLote.descansoTransicao}
+                    onChange={(e) => atualizarCampoLote('descansoTransicao', apenasDigitos(e.target.value))}
+                  />
+                </label>
+                <label className="edicao-lote__campo">
+                  Velocidade de Execução
+                  <select
+                    value={camposLote.velocidade}
+                    onChange={(e) => atualizarCampoLote('velocidade', e.target.value)}
+                  >
+                    <option value="">Manter</option>
+                    {VELOCIDADES_EXECUCAO.map((opcao) => (
+                      <option key={opcao.valor} value={opcao.valor}>
+                        {opcao.rotulo}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              {erroLote ? <p className="pagina__erro edicao-lote__erro">{erroLote}</p> : null}
+
+              <div className="edicao-lote__acoes">
+                <button type="button" className="botao botao--contorno" onClick={cancelarEdicaoLote}>
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  className="botao botao--primario"
+                  onClick={aplicarEdicaoLote}
+                  disabled={!algumCampoLotePreenchido}
+                >
+                  Aplicar aos selecionados
+                </button>
+              </div>
+            </div>
+          ) : null}
+
           {exerciciosDetalhados.length === 0 ? (
             <p className="exercicios-selecionados__vazio">Nenhum exercício adicionado ainda.</p>
           ) : (
@@ -428,85 +644,145 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
               <table className="tabela">
                 <thead>
                   <tr>
+                    {!somenteLeitura ? (
+                      <th className="tabela__coluna-checkbox">
+                        <input
+                          type="checkbox"
+                          className="tabela__checkbox"
+                          checked={todosSelecionadosLote}
+                          ref={(elemento) => {
+                            if (elemento) elemento.indeterminate = algunsSelecionadosLote;
+                          }}
+                          onChange={alternarTodosLote}
+                          aria-label="Selecionar todos os exercícios para edição em lote"
+                          title="Selecionar todos"
+                        />
+                      </th>
+                    ) : null}
                     <th>Exercício</th>
                     <th>Categoria</th>
                     <th className="tabela__coluna-centralizada">Séries</th>
                     <th className="tabela__coluna-centralizada">Tempo de Série</th>
                     <th className="tabela__coluna-centralizada">Tempo de Descanso entre Séries</th>
+                    <th className="tabela__coluna-centralizada">Velocidade de Execução</th>
                     {!somenteLeitura ? <th>Ações</th> : null}
                   </tr>
                 </thead>
                 <tbody>
                   {exerciciosDetalhados.map((exercicio, indice) => (
                     <React.Fragment key={exercicio.exercicioId}>
-                      <tr>
+                      <tr
+                        className={
+                          selecionadosLote.has(exercicio.exercicioId) ? 'tabela__linha--selecionada' : undefined
+                        }
+                      >
+                        {!somenteLeitura ? (
+                          <td className="tabela__coluna-checkbox">
+                            <input
+                              type="checkbox"
+                              className="tabela__checkbox"
+                              checked={selecionadosLote.has(exercicio.exercicioId)}
+                              onChange={() => alternarSelecaoLote(exercicio.exercicioId)}
+                              aria-label={`Selecionar ${exercicio.nome} para edição em lote`}
+                            />
+                          </td>
+                        ) : null}
                         <td>{exercicio.nome}</td>
                         <td>
                           <span className="badge-categoria">{exercicio.categoria}</span>
                         </td>
                         <td className="tabela__coluna-centralizada">
                           <input
-                            type="number"
-                            min={1}
+                            type="text"
+                            inputMode="numeric"
+                            autoComplete="off"
                             className="tabela__input-numero"
                             value={exercicio.series}
-                            onChange={(e) => atualizarSeries(exercicio.exercicioId, Number(e.target.value))}
+                            onChange={(e) => atualizarSeries(exercicio.exercicioId, Number(apenasDigitos(e.target.value)))}
                             aria-label={`Séries de ${exercicio.nome}`}
                             disabled={somenteLeitura}
                           />
                         </td>
                         <td className="tabela__coluna-centralizada">
                           <input
-                            type="number"
-                            min={1}
+                            type="text"
+                            inputMode="numeric"
+                            autoComplete="off"
                             className="tabela__input-numero"
                             value={multiplicadorParaTemposerie(exercicio.multiplicadorVelocidade)}
-                            onChange={(e) => atualizarTemposerieExercicio(exercicio.exercicioId, Number(e.target.value))}
+                            onChange={(e) => atualizarTemposerieExercicio(exercicio.exercicioId, Number(apenasDigitos(e.target.value)))}
                             aria-label={`Tempo de série de ${exercicio.nome}`}
                             disabled={somenteLeitura}
                           />
                         </td>
                         <td className="tabela__coluna-centralizada">
                           <input
-                            type="number"
-                            min={0}
+                            type="text"
+                            inputMode="numeric"
+                            autoComplete="off"
                             className="tabela__input-numero"
                             value={exercicio.descansoSegundos}
-                            onChange={(e) => atualizarDescansoExercicio(exercicio.exercicioId, Number(e.target.value))}
+                            onChange={(e) => atualizarDescansoExercicio(exercicio.exercicioId, Number(apenasDigitos(e.target.value)))}
                             aria-label={`Tempo de descanso entre séries de ${exercicio.nome}`}
                             disabled={somenteLeitura}
                           />
                         </td>
+                        <td className="tabela__coluna-centralizada">
+                          <select
+                            className="tabela__select"
+                            value={exercicio.velocidadeExecucao}
+                            onChange={(e) => atualizarVelocidadeExecucao(exercicio.exercicioId, Number(e.target.value))}
+                            aria-label={`Velocidade de execução do vídeo de ${exercicio.nome}`}
+                            title="Velocidade em que o vídeo será exibido ao participante no app"
+                            disabled={somenteLeitura}
+                          >
+                            {/* Mantém visível um valor salvo que não esteja entre as opções padrão. */}
+                            {!VELOCIDADES_EXECUCAO.some((opcao) => opcao.valor === exercicio.velocidadeExecucao) ? (
+                              <option value={exercicio.velocidadeExecucao}>
+                                {String(exercicio.velocidadeExecucao).replace('.', ',')}x
+                              </option>
+                            ) : null}
+                            {VELOCIDADES_EXECUCAO.map((opcao) => (
+                              <option key={opcao.valor} value={opcao.valor}>
+                                {opcao.rotulo}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
                         {!somenteLeitura ? (
-                          <td className="tabela__acoes">
-                            <button
-                              type="button"
-                              onClick={() => removerExercicio(exercicio.exercicioId)}
-                              aria-label={`Remover ${exercicio.nome}`}
-                            >
-                              <IconeLixeira />
-                            </button>
+                          <td>
+                            {/* O flex fica num div: aplicado direto no <td> ele quebra o alinhamento da linha. */}
+                            <div className="tabela__acoes">
+                              <button
+                                type="button"
+                                onClick={() => removerExercicio(exercicio.exercicioId)}
+                                aria-label={`Remover ${exercicio.nome}`}
+                              >
+                                <IconeLixeira />
+                              </button>
+                            </div>
                           </td>
                         ) : null}
                       </tr>
 
                       {indice < exerciciosDetalhados.length - 1 ? (
                         <tr className="tabela__linha-transicao">
-                          <td colSpan={3}>
+                          <td colSpan={somenteLeitura ? 3 : 4}>
                             <span className="transicao-exercicios__rotulo">⏱ Descanso entre exercícios</span>
                           </td>
                           <td className="tabela__coluna-centralizada">
                             <input
-                              type="number"
-                              min={0}
+                              type="text"
+                              inputMode="numeric"
+                              autoComplete="off"
                               className="tabela__input-numero"
                               value={exercicio.descansoTransicaoSegundos}
-                              onChange={(e) => atualizarDescansoTransicao(exercicio.exercicioId, Number(e.target.value))}
+                              onChange={(e) => atualizarDescansoTransicao(exercicio.exercicioId, Number(apenasDigitos(e.target.value)))}
                               aria-label={`Descanso após ${exercicio.nome}`}
                               disabled={somenteLeitura}
                             />
                           </td>
-                          <td colSpan={somenteLeitura ? 1 : 2}></td>
+                          <td colSpan={somenteLeitura ? 2 : 3}></td>
                         </tr>
                       ) : null}
                     </React.Fragment>
