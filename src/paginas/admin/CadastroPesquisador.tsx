@@ -22,6 +22,10 @@ export function CadastroPesquisador() {
     evento.preventDefault();
     setErro(null);
 
+    if (formulario.nome.includes('@')) {
+      setErro('No campo Nome completo, informe o nome do pesquisador, não o email.');
+      return;
+    }
     if (!senhaAtendeRegra(formulario.senha)) {
       setErro(MENSAGEM_REGRA_SENHA);
       return;

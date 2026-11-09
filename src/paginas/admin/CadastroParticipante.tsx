@@ -23,6 +23,10 @@ export function CadastroParticipante() {
     evento.preventDefault();
     setErro(null);
 
+    if (formulario.nome.includes('@')) {
+      setErro('No campo Nome completo, informe o nome do participante, não o email.');
+      return;
+    }
     if (!cpfValido(formulario.cpf)) {
       setErro('Informe um CPF válido.');
       return;
