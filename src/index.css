@@ -1167,8 +1167,21 @@ body {
   color: var(--texto-secundario);
 }
 
+/* Cadastros do admin: bloco centralizado na área abaixo do topo, como a home. */
 .admin-formulario {
+  width: 100%;
   max-width: 640px;
+  min-height: calc(100vh - 140px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* Desloca o bloco um pouco acima do centro exato da tela. */
+  padding-bottom: 6vh;
+}
+
+.admin-formulario > .admin__voltar {
+  align-self: flex-start;
 }
 
 .admin-formulario__cartao {

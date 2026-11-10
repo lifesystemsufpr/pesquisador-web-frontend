@@ -7,7 +7,7 @@ import { CampoSenha } from '../../componentes/CampoSenha';
 import type { PesquisadorCadastrado } from '../../types/api';
 import { MENSAGEM_REGRA_SENHA, senhaAtendeRegra } from '../../utils/senha';
 
-const FORMULARIO_VAZIO = { nome: '', email: '', universidade: '', senha: '', confirmacao: '' };
+const FORMULARIO_VAZIO = { nome: '', email: '', senha: '', confirmacao: '' };
 
 export function CadastroPesquisador() {
   const [formulario, setFormulario] = React.useState(FORMULARIO_VAZIO);
@@ -22,6 +22,10 @@ export function CadastroPesquisador() {
     evento.preventDefault();
     setErro(null);
 
+    if (formulario.nome.includes('@')) {
+      setErro('No campo Nome completo, informe o nome do pesquisador, não o email.');
+      return;
+    }
     if (!senhaAtendeRegra(formulario.senha)) {
       setErro(MENSAGEM_REGRA_SENHA);
       return;
@@ -36,7 +40,6 @@ export function CadastroPesquisador() {
       const pesquisador = await cadastrarPesquisador({
         nome: formulario.nome.trim(),
         email: formulario.email.trim(),
-        universidade: formulario.universidade.trim(),
         senha: formulario.senha,
       });
       setCadastrado(pesquisador);
@@ -94,19 +97,7 @@ export function CadastroPesquisador() {
               type="email"
               value={formulario.email}
               onChange={(evento) => atualizar('email')(evento.target.value)}
-              placeholder="nome@universidade.br"
               autoComplete="off"
-              required
-            />
-          </label>
-
-          <label className="campo">
-            Universidade
-            <input
-              type="text"
-              value={formulario.universidade}
-              onChange={(evento) => atualizar('universidade')(evento.target.value)}
-              placeholder="Ex.: UFPR"
               required
             />
           </label>
