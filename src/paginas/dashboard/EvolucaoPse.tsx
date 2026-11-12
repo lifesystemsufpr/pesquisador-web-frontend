@@ -2,8 +2,8 @@ import { useState } from 'react';
 
 import { CartaoPainel } from './CartaoPainel';
 import { formatarDecimal } from './formatadores';
-import { ROTULO_FASE } from './dashboard.mock';
-import type { Fase, EvolucaoPse as EvolucaoPseDados } from './dashboard.mock';
+import { ROTULO_FASE } from './dashboard.types';
+import type { Fase, EvolucaoPse as EvolucaoPseDados } from './dashboard.types';
 
 const PSE_MAXIMA = 10;
 const MARCAS_EIXO_Y = [0, 2.5, 5, 7.5, 10];

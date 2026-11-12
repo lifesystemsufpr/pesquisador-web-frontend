@@ -1,7 +1,7 @@
 import { DicaInfo } from './DicaInfo';
 import { calcularPercentual, formatarComSinal, formatarInteiro, formatarPercentual } from './formatadores';
-import { ROTULO_PERIODO_CURTO } from './dashboard.mock';
-import type { KpisDashboard, PeriodoDias } from './dashboard.mock';
+import { ROTULO_PERIODO_CURTO } from './dashboard.types';
+import type { KpisDashboard, PeriodoDias } from './dashboard.types';
 
 /** `positivo`/`negativo`/`atencao` aparecem como "pílula" colorida; `neutro` é texto simples. */
 type Tom = 'positivo' | 'negativo' | 'atencao' | 'neutro';
@@ -66,8 +66,8 @@ function montarCartoes(kpis: KpisDashboard, periodoDias: PeriodoDias): CartaoKpi
     {
       id: 'idade',
       rotulo: 'Média de idade',
-      valor: formatarInteiro(kpis.mediaIdade),
-      complemento: 'anos',
+      valor: kpis.mediaIdade === null ? 'Sem dados' : formatarInteiro(kpis.mediaIdade),
+      complemento: kpis.mediaIdade === null ? undefined : 'anos',
       tom: 'neutro',
     },
   ];

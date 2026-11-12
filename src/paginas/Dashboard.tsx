@@ -10,6 +10,7 @@ import { EvolucaoPse } from './dashboard/EvolucaoPse';
 import { FiltrosGlobais } from './dashboard/FiltrosGlobais';
 import { GridKpis } from './dashboard/GridKpis';
 import { ProgressaoFase } from './dashboard/ProgressaoFase';
+import { RankingFases } from './dashboard/RankingFases';
 import { useDashboard } from './dashboard/useDashboard';
 
 export function Dashboard() {
@@ -39,7 +40,13 @@ export function Dashboard() {
         </p>
       )}
 
-      {dados && (
+      {dados && dados.kpis.totalParticipantes === 0 && (
+        <p className="painel__status" role="status">
+          Nenhum participante encontrado para os filtros selecionados.
+        </p>
+      )}
+
+      {dados && dados.kpis.totalParticipantes > 0 && (
         <div className={`painel__conteudo${carregando ? ' painel__conteudo--atualizando' : ''}`} aria-busy={carregando}>
           <GridKpis kpis={dados.kpis} periodoDias={filtros.periodoDias} />
 
@@ -65,6 +72,9 @@ export function Dashboard() {
           </div>
         </div>
       )}
+
+      {/* Ranking por fase: independente dos filtros globais (vem direto da gamificação). */}
+      <RankingFases />
     </div>
   );
 }

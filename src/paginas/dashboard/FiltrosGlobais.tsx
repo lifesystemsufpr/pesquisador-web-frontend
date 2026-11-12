@@ -1,6 +1,6 @@
 import { IconeChevronBaixo } from '../../componentes/icones';
-import { OPCOES_FAIXA_ETARIA, OPCOES_PERIODO, OPCOES_SEXO } from './dashboard.mock';
-import type { FiltroFaixaEtaria, FiltroSexo, FiltrosDashboard, OpcaoFiltro, PeriodoDias } from './dashboard.mock';
+import { OPCOES_FAIXA_ETARIA, OPCOES_PERIODO, OPCOES_SEXO } from './dashboard.types';
+import type { FiltroFaixaEtaria, FiltroSexo, FiltrosDashboard, OpcaoFiltro, PeriodoDias } from './dashboard.types';
 
 interface FiltrosGlobaisProps {
   filtros: FiltrosDashboard;

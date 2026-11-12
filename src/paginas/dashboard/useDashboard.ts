@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 
 import { buscarDashboard } from '../../api/dashboard';
-import { FILTROS_PADRAO } from './dashboard.mock';
-import type { DashboardDados, FiltrosDashboard } from './dashboard.mock';
+import { FILTROS_PADRAO } from './dashboard.types';
+import type { DashboardDados, FiltrosDashboard } from './dashboard.types';
 
 interface Resultado {
   /** Filtros que originaram este resultado. */

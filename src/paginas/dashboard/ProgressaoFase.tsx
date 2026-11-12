@@ -1,6 +1,6 @@
 import { CartaoPainel } from './CartaoPainel';
 import { formatarInteiro, formatarPercentual } from './formatadores';
-import type { ProgressaoFase as ProgressaoFaseDados } from './dashboard.mock';
+import type { ProgressaoFase as ProgressaoFaseDados } from './dashboard.types';
 
 export function ProgressaoFase({ dados }: { dados: ProgressaoFaseDados }) {
   const blocos = [

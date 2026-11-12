@@ -134,11 +134,17 @@ export interface PesquisadorCadastrado {
   email: string;
 }
 
+/** Sexo declarado no cadastro (dado demográfico da pesquisa; ver Painel do Pesquisador). */
+export type Sexo = 'FEMININO' | 'MASCULINO';
+
 export interface CadastroParticipanteRequest {
   nome: string;
   cpf: string;
   email: string;
   senha: string;
+  /** Formato "YYYY-MM-DD" (mesmo valor de um <input type="date">). */
+  dataNascimento: string;
+  sexo: Sexo;
 }
 
 export interface ParticipanteCadastrado {
@@ -148,4 +154,6 @@ export interface ParticipanteCadastrado {
   email: string;
   cpf: string;
   dataAdesao: string;
+  dataNascimento: string | null;
+  sexo: Sexo | null;
 }

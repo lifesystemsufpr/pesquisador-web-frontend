@@ -1,12 +1,23 @@
 import { CartaoPainel } from './CartaoPainel';
 import { calcularPercentual, formatarInteiro, formatarPercentual } from './formatadores';
-import type { DistribuicaoSexo as DistribuicaoSexoDados } from './dashboard.mock';
+import type { DistribuicaoSexo as DistribuicaoSexoDados } from './dashboard.types';
 
 // Raio que faz a circunferência valer ~100, permitindo usar porcentagem direto no dasharray.
 const RAIO = 15.9155;
 
 export function DistribuicaoSexo({ dados }: { dados: DistribuicaoSexoDados }) {
   const total = dados.feminino + dados.masculino;
+
+  if (total === 0) {
+    return (
+      <CartaoPainel titulo="Distribuição por sexo" className="painel-sexo">
+        <p className="painel-vazio">
+          Nenhum participante com sexo cadastrado ainda. Esse dado é preenchido no cadastro do participante.
+        </p>
+      </CartaoPainel>
+    );
+  }
+
   const pctFeminino = calcularPercentual(dados.feminino, total);
   const pctMasculino = 100 - pctFeminino;
 
