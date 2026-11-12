@@ -175,6 +175,44 @@ export function IconeInfo({ className }: IconeProps) {
   );
 }
 
+export function IconePontos({ className }: IconeProps) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="10" cy="10" r="7.2" />
+      <circle cx="10" cy="10" r="2.4" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+export function IconeEstrela({ className }: IconeProps) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" fill="currentColor">
+      <path d="M10 2.2l2.4 5 5.4.7-3.9 3.8.9 5.4L10 14.5l-4.8 2.6.9-5.4-3.9-3.8 5.4-.7Z" />
+    </svg>
+  );
+}
+
+export function IconeMedalha({ className }: IconeProps) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M7 2.5 4.5 8.2 8 9.6 10 5Z" strokeLinejoin="round" />
+      <path d="M13 2.5 15.5 8.2 12 9.6 10 5Z" strokeLinejoin="round" />
+      <circle cx="10" cy="13" r="4.3" />
+      <path d="M10 10.8v4.4M8.1 13h3.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function IconeTrofeu({ className }: IconeProps) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M6.5 3h7v4.2a3.5 3.5 0 0 1-7 0Z" strokeLinejoin="round" />
+      <path d="M6.5 4.2h-2a2 2 0 0 0 2 3.6M13.5 4.2h2a2 2 0 0 1-2 3.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M10 10.7v2.6M7.2 17h5.6M8.3 13.3h3.4a1.3 1.3 0 0 1 1.3 1.3v.6H7v-.6a1.3 1.3 0 0 1 1.3-1.3Z" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function IconeOlhoFechado({ className }: IconeProps) {
   return (
     <svg className={className} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">

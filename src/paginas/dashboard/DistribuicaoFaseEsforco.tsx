@@ -1,8 +1,8 @@
 import { BarraProgresso } from './BarraProgresso';
 import { CartaoPainel } from './CartaoPainel';
 import { calcularPercentual, formatarInteiro, formatarPercentual } from './formatadores';
-import { ROTULO_FAIXA_ESFORCO, ROTULO_FASE } from './dashboard.mock';
-import type { FaseEsforco } from './dashboard.mock';
+import { ROTULO_FAIXA_ESFORCO, ROTULO_FASE } from './dashboard.types';
+import type { FaseEsforco } from './dashboard.types';
 
 /**
  * Detalha a percepção de esforço (faixas OMNI 0–3 / 4–6 / 7–10) dentro de cada fase.
@@ -20,6 +20,9 @@ export function DistribuicaoFaseEsforco({ dados }: { dados: FaseEsforco[] }) {
               <span>{formatarInteiro(fase.participantes)} participantes</span>
             </header>
 
+            {fase.participantes === 0 ? (
+              <p className="painel-vazio">Nenhum participante nesta fase.</p>
+            ) : (
             <ul className="painel-lista-barras painel-lista-barras--compacta">
               {fase.porEsforco.map((esforco) => {
                 const pct = calcularPercentual(esforco.participantes, fase.participantes);
@@ -41,6 +44,7 @@ export function DistribuicaoFaseEsforco({ dados }: { dados: FaseEsforco[] }) {
                 );
               })}
             </ul>
+            )}
           </article>
         ))}
       </div>

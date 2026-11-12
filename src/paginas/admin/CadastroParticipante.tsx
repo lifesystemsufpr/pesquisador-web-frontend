@@ -4,11 +4,24 @@ import { Link } from 'react-router-dom';
 import { ApiError } from '../../api/client';
 import { cadastrarParticipante } from '../../api/participantes';
 import { CampoSenha } from '../../componentes/CampoSenha';
-import type { ParticipanteCadastrado } from '../../types/api';
+import type { ParticipanteCadastrado, Sexo } from '../../types/api';
 import { apenasDigitosCpf, cpfValido, formatarCpf } from '../../utils/cpf';
 import { MENSAGEM_REGRA_SENHA, senhaAtendeRegra } from '../../utils/senha';
 
-const FORMULARIO_VAZIO = { nome: '', cpf: '', email: '', senha: '', confirmacao: '' };
+const FORMULARIO_VAZIO = {
+  nome: '',
+  cpf: '',
+  email: '',
+  senha: '',
+  confirmacao: '',
+  dataNascimento: '',
+  sexo: '' as Sexo | '',
+};
+
+/** Data de hoje em "YYYY-MM-DD", usada como limite máximo do campo de data de nascimento. */
+function hojeFormatado(): string {
+  return new Date().toISOString().slice(0, 10);
+}
 
 export function CadastroParticipante() {
   const [formulario, setFormulario] = React.useState(FORMULARIO_VAZIO);
@@ -31,6 +44,18 @@ export function CadastroParticipante() {
       setErro('Informe um CPF válido.');
       return;
     }
+    if (!formulario.dataNascimento) {
+      setErro('Informe a data de nascimento do participante.');
+      return;
+    }
+    if (formulario.dataNascimento > hojeFormatado()) {
+      setErro('A data de nascimento não pode ser no futuro.');
+      return;
+    }
+    if (formulario.sexo !== 'FEMININO' && formulario.sexo !== 'MASCULINO') {
+      setErro('Selecione o sexo do participante.');
+      return;
+    }
     if (!senhaAtendeRegra(formulario.senha)) {
       setErro(MENSAGEM_REGRA_SENHA);
       return;
@@ -47,6 +72,8 @@ export function CadastroParticipante() {
         cpf: apenasDigitosCpf(formulario.cpf),
         email: formulario.email.trim(),
         senha: formulario.senha,
+        dataNascimento: formulario.dataNascimento,
+        sexo: formulario.sexo as Sexo,
       });
       setCadastrado(participante);
     } catch (erroCapturado) {
@@ -121,6 +148,39 @@ export function CadastroParticipante() {
               required
             />
           </label>
+
+          <div className="admin-formulario__grade">
+            <label className="campo">
+              Data de nascimento
+              <input
+                type="date"
+                value={formulario.dataNascimento}
+                onChange={(evento) => atualizar('dataNascimento')(evento.target.value)}
+                max={hojeFormatado()}
+                required
+              />
+            </label>
+
+            <label className="campo">
+              Sexo
+              <select
+                value={formulario.sexo}
+                onChange={(evento) =>
+                  setFormulario((atual) => ({ ...atual, sexo: evento.target.value as typeof atual.sexo }))
+                }
+                required
+              >
+                <option value="" disabled>
+                  Selecione
+                </option>
+                <option value="FEMININO">Feminino</option>
+                <option value="MASCULINO">Masculino</option>
+              </select>
+            </label>
+          </div>
+          <p className="admin-formulario__dica">
+            Esses dados são usados apenas nas análises agregadas do Painel do Pesquisador (idade e sexo).
+          </p>
 
           <div className="admin-formulario__grade">
             <CampoSenha

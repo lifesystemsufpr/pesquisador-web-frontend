@@ -1,57 +1,34 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
-import { IconeAlerta, IconeFechar, IconeLapis, IconePlus, IconeTendencia, IconeUsuarios } from '../../componentes/icones';
+import { IconeAlerta, IconeFechar, IconeTendencia, IconeUsuarios } from '../../componentes/icones';
 import { Modal } from '../../componentes/Modal';
 import { CartaoPainel } from './CartaoPainel';
-import { FormularioAlertaEsforco } from './FormularioAlertaEsforco';
-import type { DadosFormularioAlerta } from './FormularioAlertaEsforco';
-import { formatarPercentual } from './formatadores';
-import { montarTituloAlerta } from './dashboard.mock';
-import type { AlertaEsforco, AlertasEsforco as AlertasEsforcoDados } from './dashboard.mock';
+import { formatarInteiro } from './formatadores';
+import { ROTULO_FAIXA_ESFORCO } from './dashboard.types';
+import type { AlertaEsforco, FaixaEsforco, GrupoIntensidade } from './dashboard.types';
 
-type ModalEstado =
-  | { tipo: 'nenhum' }
-  | { tipo: 'participantes'; alerta: AlertaEsforco }
-  | { tipo: 'formulario'; alerta: AlertaEsforco | null };
+/**
+ * Card "Alertas de esforço" — sem CRUD: as 3 faixas de intensidade (Leve/Moderada/
+ * Vigorosa), a quantidade de pessoas em cada uma e a faixa mais respondida no
+ * período vêm prontas do backend (`GET /dashboard`), calculadas em código a partir
+ * das respostas de percepção de esforço. O pesquisador só visualiza; não há
+ * cadastro/edição de regra aqui.
+ */
 
-export function AlertasEsforco({ dados }: { dados: AlertasEsforcoDados }) {
-  const [alertas, setAlertas] = useState<AlertaEsforco[]>(dados.alertas);
-  const [modal, setModal] = useState<ModalEstado>({ tipo: 'nenhum' });
+const TOM_POR_FAIXA: Record<FaixaEsforco, 'informativo' | 'atencao' | 'critico'> = {
+  leve: 'informativo',
+  moderada: 'atencao',
+  vigorosa: 'critico',
+};
 
-  useEffect(() => {
-    setAlertas(dados.alertas);
-  }, [dados.alertas]);
+const DESCRICAO_POR_FAIXA: Record<FaixaEsforco, string> = {
+  leve: 'Esforço abaixo do esperado para a fase — pode indicar treino fácil demais.',
+  moderada: 'Esforço dentro da faixa intermediária de intensidade.',
+  vigorosa: 'Esforço alto — atenção a risco de lesão ou desistência.',
+};
 
-  function salvarAlerta(dadosFormulario: DadosFormularioAlerta) {
-    if (modal.tipo === 'formulario' && modal.alerta) {
-      setAlertas((atual) =>
-        atual.map((item) =>
-          item.id === modal.alerta?.id
-            ? {
-                ...item,
-                ...dadosFormulario,
-              }
-            : item,
-        ),
-      );
-    } else {
-      const novo: AlertaEsforco = {
-        id: `alerta-${Date.now()}`,
-        ...dadosFormulario,
-        pctGrupo: 0,
-        participantes: [],
-      };
-      setAlertas((atual) => [...atual, novo]);
-    }
-    setModal({ tipo: 'nenhum' });
-  }
-
-  function excluirAlerta() {
-    if (modal.tipo !== 'formulario' || !modal.alerta) return;
-    const id = modal.alerta.id;
-    setAlertas((atual) => atual.filter((item) => item.id !== id));
-    setModal({ tipo: 'nenhum' });
-  }
+export function AlertasEsforco({ dados }: { dados: AlertaEsforco }) {
+  const [grupoAberto, setGrupoAberto] = useState<GrupoIntensidade | null>(null);
 
   return (
     <>
@@ -59,74 +36,74 @@ export function AlertasEsforco({ dados }: { dados: AlertasEsforcoDados }) {
         titulo="Alertas de esforço"
         className="painel-alertas"
         acao={
-          <button
-            type="button"
-            className="botao botao--contorno painel-alertas__acao"
-            onClick={() => setModal({ tipo: 'formulario', alerta: null })}
-          >
-            <IconePlus />
-            Adicionar alerta
-          </button>
+          <span className="painel-cartao__nota">
+            {dados.totalRespostas === 0
+              ? 'Sem respostas no período'
+              : `${formatarInteiro(dados.totalRespostas)} ${dados.totalRespostas === 1 ? 'resposta' : 'respostas'} no período`}
+          </span>
         }
       >
-        {alertas.length === 0 ? (
-          <p className="painel-alertas__vazio">Nenhum alerta configurado. Adicione uma regra para acompanhar o grupo.</p>
+        {dados.totalRespostas === 0 ? (
+          <p className="painel-alertas__vazio">
+            Nenhuma sessão com percepção de esforço registrada no período selecionado.
+          </p>
         ) : (
-          <ul className="painel-alertas__lista">
-            {alertas.map((alerta) => {
-              const Icone = alerta.severidade === 'critico' ? IconeAlerta : IconeTendencia;
-              const titulo = montarTituloAlerta(alerta);
-              const disparado = alerta.pctGrupo > alerta.pctMinimoAtivos;
+          <>
+            {dados.faixaMaisRespondida ? (
+              <p className="painel-alerta-destaque">
+                <IconeTendencia className="painel-alerta-destaque__icone" aria-hidden="true" />
+                Faixa de intensidade mais respondida no período:{' '}
+                <strong>{ROTULO_FAIXA_ESFORCO[dados.faixaMaisRespondida]}</strong>
+              </p>
+            ) : null}
 
-              return (
-                <li
-                  key={alerta.id}
-                  className={`painel-alerta painel-alerta--${alerta.severidade}${disparado ? '' : ' painel-alerta--inativo'}`}
-                >
-                  <div className="painel-alerta__linha">
-                    <button
-                      type="button"
-                      className="painel-alerta__botao"
-                      onClick={() => setModal({ tipo: 'participantes', alerta })}
-                      aria-haspopup="dialog"
-                    >
-                      <Icone className="painel-alerta__icone" />
-                      <div className="painel-alerta__texto">
-                        <strong className="painel-alerta__titulo">{titulo}</strong>
-                        <p className="painel-alerta__descricao">
-                          {alerta.descricao}{' '}
-                          <span className="painel-alerta__pct">
-                            (atual: {formatarPercentual(alerta.pctGrupo)}
-                            {disparado ? ' · disparado' : ' · abaixo do limiar'})
-                          </span>
-                        </p>
-                      </div>
-                      <IconeUsuarios className="painel-alerta__icone-pessoas" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      className="painel-alerta__editar"
-                      onClick={() => setModal({ tipo: 'formulario', alerta })}
-                      aria-label={`Editar alerta ${titulo}`}
-                    >
-                      <IconeLapis />
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+            <ul className="painel-alertas__lista">
+              {dados.porIntensidade.map((grupo) => {
+                const tom = TOM_POR_FAIXA[grupo.nivel];
+                const Icone = tom === 'critico' ? IconeAlerta : IconeTendencia;
+                const quantidade = grupo.participantes.length;
+
+                return (
+                  <li key={grupo.nivel} className={`painel-alerta painel-alerta--${tom}`}>
+                    <div className="painel-alerta__linha">
+                      <button
+                        type="button"
+                        className="painel-alerta__botao"
+                        onClick={() => (quantidade > 0 ? setGrupoAberto(grupo) : undefined)}
+                        disabled={quantidade === 0}
+                        aria-haspopup="dialog"
+                      >
+                        <Icone className="painel-alerta__icone" aria-hidden="true" />
+                        <div className="painel-alerta__texto">
+                          <strong className="painel-alerta__titulo">
+                            {formatarInteiro(quantidade)} {quantidade === 1 ? 'pessoa' : 'pessoas'} em{' '}
+                            {ROTULO_FAIXA_ESFORCO[grupo.nivel].toLowerCase()}
+                          </strong>
+                          <p className="painel-alerta__descricao">{DESCRICAO_POR_FAIXA[grupo.nivel]}</p>
+                        </div>
+                        <IconeUsuarios className="painel-alerta__icone-pessoas" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         )}
       </CartaoPainel>
 
-      {modal.tipo === 'participantes' ? (
-        <Modal onFechar={() => setModal({ tipo: 'nenhum' })} largura={420}>
+      {grupoAberto ? (
+        <Modal onFechar={() => setGrupoAberto(null)} largura={420}>
           <div className="modal__cabecalho">
-            <h2 className="modal__titulo">{montarTituloAlerta(modal.alerta)}</h2>
+            <h2 className="modal__titulo">
+              {formatarInteiro(grupoAberto.participantes.length)}{' '}
+              {grupoAberto.participantes.length === 1 ? 'pessoa' : 'pessoas'} —{' '}
+              {ROTULO_FAIXA_ESFORCO[grupoAberto.nivel]}
+            </h2>
             <button
               type="button"
               className="modal__fechar"
-              onClick={() => setModal({ tipo: 'nenhum' })}
+              onClick={() => setGrupoAberto(null)}
               aria-label="Fechar"
             >
               <IconeFechar />
@@ -134,38 +111,21 @@ export function AlertasEsforco({ dados }: { dados: AlertasEsforcoDados }) {
           </div>
 
           <div className="modal__corpo">
-            {modal.alerta.participantes.length === 0 ? (
-              <p className="painel-alerta-modal__descricao">
-                Nenhum participante correspondente ainda. A regra já está ativa e passará a listar nomes quando houver
-                matches.
-              </p>
-            ) : (
-              <>
-                <p className="painel-alerta-modal__descricao">
-                  <IconeUsuarios className="painel-alerta-modal__icone-titulo" aria-hidden="true" />
-                  Participantes que fazem parte deste grupo ({modal.alerta.participantes.length}):
-                </p>
-                <ul className="painel-alerta-modal__lista">
-                  {modal.alerta.participantes.map((nome) => (
-                    <li key={nome}>
-                      <IconeUsuarios className="painel-alerta-modal__icone" aria-hidden="true" />
-                      {nome}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
+            <p className="painel-alerta-modal__descricao">
+              <IconeUsuarios className="painel-alerta-modal__icone-titulo" aria-hidden="true" />
+              Participantes com percepção de esforço {ROTULO_FAIXA_ESFORCO[grupoAberto.nivel].toLowerCase()} no
+              período selecionado:
+            </p>
+            <ul className="painel-alerta-modal__lista">
+              {grupoAberto.participantes.map((participante) => (
+                <li key={participante.participanteId}>
+                  <IconeUsuarios className="painel-alerta-modal__icone" aria-hidden="true" />
+                  {participante.nome}
+                </li>
+              ))}
+            </ul>
           </div>
         </Modal>
-      ) : null}
-
-      {modal.tipo === 'formulario' ? (
-        <FormularioAlertaEsforco
-          inicial={modal.alerta}
-          onSalvar={salvarAlerta}
-          onExcluir={modal.alerta ? excluirAlerta : undefined}
-          onFechar={() => setModal({ tipo: 'nenhum' })}
-        />
       ) : null}
     </>
   );

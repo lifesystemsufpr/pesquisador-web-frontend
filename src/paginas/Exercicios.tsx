@@ -145,13 +145,16 @@ export function Exercicios() {
                           <span className="pagina__texto-secundario">—</span>
                         )}
                       </td>
-                      <td className="tabela__acoes">
-                        <button type="button" onClick={() => setModal({ tipo: 'editar', exercicio })} aria-label={`Editar ${exercicio.nome}`}>
-                          <IconeLapis />
-                        </button>
-                        <button type="button" onClick={() => setModal({ tipo: 'excluir', exercicio })} aria-label={`Excluir ${exercicio.nome}`}>
-                          <IconeLixeira />
-                        </button>
+                      <td>
+                        {/* O flex fica num div: aplicado direto no <td> ele quebra o alinhamento da linha. */}
+                        <div className="tabela__acoes">
+                          <button type="button" onClick={() => setModal({ tipo: 'editar', exercicio })} aria-label={`Editar ${exercicio.nome}`}>
+                            <IconeLapis />
+                          </button>
+                          <button type="button" onClick={() => setModal({ tipo: 'excluir', exercicio })} aria-label={`Excluir ${exercicio.nome}`}>
+                            <IconeLixeira />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );

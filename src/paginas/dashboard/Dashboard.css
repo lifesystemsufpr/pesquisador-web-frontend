@@ -1107,3 +1107,150 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Estado vazio (sem dados reais ainda) usado em vários cards do painel */
+
+.painel-vazio {
+  margin: 0;
+  padding: 18px 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--texto-secundario);
+}
+
+/* Alertas de esforço — destaque da faixa mais respondida + tom "atenção" (faixa moderada) */
+
+.painel-alerta-destaque {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--painel-azul-fundo);
+  font-size: 13px;
+  color: var(--texto);
+}
+
+.painel-alerta-destaque__icone {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--painel-azul);
+}
+
+.painel-alerta--atencao {
+  background: #fff4e5;
+  border: 1px solid #fcd9a8;
+  color: #9a3412;
+}
+
+.painel-alerta--atencao .painel-alerta__icone {
+  color: #c2660f;
+}
+
+.painel-alerta__botao:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.painel-alerta__botao:disabled:hover {
+  background: none;
+}
+
+/* Ranking por fase (Top alunos) — porta do componente de ranking do app mobile */
+
+.painel-ranking {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.painel-ranking__titulo {
+  margin: 0;
+  font-size: 20px;
+}
+
+.painel-ranking__subtitulo {
+  margin: -6px 0 0;
+  font-size: 13px;
+  color: var(--texto-secundario);
+}
+
+.painel-ranking__grade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--painel-gap);
+  transition: opacity 0.15s ease;
+}
+
+.tabela-ranking__tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.tabela-ranking__tabela th,
+.tabela-ranking__tabela td {
+  padding: 8px 6px;
+  text-align: center;
+}
+
+.tabela-ranking__tabela thead th {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texto-secundario);
+  border-bottom: 1px solid var(--borda);
+}
+
+.tabela-ranking__tabela tbody tr:not(:last-child) td {
+  border-bottom: 1px solid var(--borda);
+}
+
+.tabela-ranking__posicao {
+  width: 34px;
+  text-align: left;
+  font-weight: 700;
+  color: var(--cor-nivel, var(--texto));
+}
+
+.tabela-ranking__nome {
+  text-align: left;
+  font-weight: 600;
+  color: var(--texto);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+}
+
+.tabela-ranking__valor {
+  width: 56px;
+  color: var(--texto);
+}
+
+.tabela-ranking__icone {
+  width: 15px;
+  height: 15px;
+  color: var(--cor-nivel, var(--painel-azul));
+}
+
+.tabela-ranking__rotulo-coluna {
+  display: block;
+  margin-top: 2px;
+}
+
+.tabela-ranking__rodape {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--texto-secundario);
+}
+
+@media (max-width: 1200px) {
+  .painel-ranking__grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

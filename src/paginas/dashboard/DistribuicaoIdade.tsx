@@ -1,10 +1,22 @@
 import { CartaoPainel } from './CartaoPainel';
 import { calcularPercentual, formatarInteiro, formatarPercentual } from './formatadores';
-import { ROTULO_FAIXA_ETARIA } from './dashboard.mock';
-import type { ContagemFaixaEtaria } from './dashboard.mock';
+import { ROTULO_FAIXA_ETARIA } from './dashboard.types';
+import type { ContagemFaixaEtaria } from './dashboard.types';
 
 export function DistribuicaoIdade({ dados }: { dados: ContagemFaixaEtaria[] }) {
   const total = dados.reduce((soma, item) => soma + item.participantes, 0);
+
+  if (dados.length === 0 || total === 0) {
+    return (
+      <CartaoPainel titulo="Distribuição por idade" className="painel-idade">
+        <p className="painel-vazio">
+          Nenhum participante com data de nascimento cadastrada ainda. Esse dado é preenchido no cadastro do
+          participante.
+        </p>
+      </CartaoPainel>
+    );
+  }
+
   const maior = Math.max(...dados.map((item) => item.participantes), 1);
 
   return (

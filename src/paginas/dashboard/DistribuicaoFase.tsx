@@ -1,7 +1,7 @@
 import { CartaoPainel } from './CartaoPainel';
 import { calcularPercentual, formatarInteiro, formatarPercentual } from './formatadores';
-import { ROTULO_FASE } from './dashboard.mock';
-import type { Fase, FaseEsforco } from './dashboard.mock';
+import { ROTULO_FASE } from './dashboard.types';
+import type { Fase, FaseEsforco } from './dashboard.types';
 
 interface Fatia {
   fase: Fase;
@@ -38,6 +38,15 @@ function montarFatias(dados: FaseEsforco[]): Fatia[] {
 /** Pizza exclusiva da distribuição de participantes entre as 3 fases do programa. */
 export function DistribuicaoFase({ dados }: { dados: FaseEsforco[] }) {
   const total = dados.reduce((soma, item) => soma + item.participantes, 0);
+
+  if (total === 0) {
+    return (
+      <CartaoPainel titulo="Distribuição por fase" className="painel-fase-pizza">
+        <p className="painel-vazio">Nenhum participante encontrado para os filtros selecionados.</p>
+      </CartaoPainel>
+    );
+  }
+
   const fatias = montarFatias(dados);
   const gradiente = fatias.map((fatia) => `${COR_FASE[fatia.fase]} ${fatia.inicio}% ${fatia.fim}%`).join(', ');
 
