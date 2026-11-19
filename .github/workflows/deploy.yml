@@ -1,0 +1,38 @@
+name: Validate and publish images
+
+on:
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-pesquisador-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  quality:
+    uses: lifesystemsufpr/lifesystems-infra/.github/workflows/reusable-node-ci.yml@main
+    with:
+      node_version: "24"
+      package_manager: npm
+      install_command: "npm ci"
+      lint_command: "npm run lint"
+      typecheck_command: "npx tsc -b --pretty false"
+      build_command: "VITE_BASE_PATH=/ VITE_API_URL=/api npm run build"
+
+  publish:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
+    needs: quality
+    permissions:
+      contents: read
+      packages: write
+    uses: lifesystemsufpr/lifesystems-infra/.github/workflows/reusable-publish-image.yml@main
+    with:
+      application: exercicios
+      component: web
+      environment: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
+      variants_json: '[{"name":"domain","tag_suffix":"-domain","build_args":"VITE_BASE_PATH=/\nVITE_API_URL=/api"}]'
+    secrets: inherit

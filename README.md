@@ -62,3 +62,23 @@ Requisitos que essas rotas precisam seguir (definidos para o projeto como um tod
 - Stateless: nada de sessão no servidor, cada requisição é independente.
 - Erros no formato padronizado `{ codigo, mensagem }` com status HTTP consistente.
 - Upload de vídeo de exercício: aceitar MP4/WebM/MOV, até 50MB.
+
+## CI/CD
+
+PRs passam pelas validações disponíveis e pelo build. Pushes em `develop`
+publicam imagens para desenvolvimento; pushes em `main`, para produção.
+O GitHub Actions publica imagens imutáveis no GHCR e notifica `lifesystems-infra`,
+que centraliza o acesso à VPS, healthchecks e rollback.
+
+Configure `LIFESYSTEMS_APP_ID` e `LIFESYSTEMS_APP_PRIVATE_KEY` nos repositórios,
+os environments `dev`/`prod` e permita o uso dos workflows reutilizáveis da infra.
+Exija o check `quality`, revisão e branch atualizada em PRs para `main`, bloqueie
+force-push e proteja o environment `prod` com aprovação.
+
+O [guia de implantação](https://github.com/lifesystemsufpr/lifesystems-infra/blob/main/docs/exercicios-pesquisador.md)
+descreve variáveis, profiles, domínios e ativação na VPS.
+
+O Dockerfile publica o site na porta 8080, com fallback para rotas da SPA.
+A única variante publicada é `domain`, com base `/` no Vite/React Router e API
+`/api`. O portal atende `https://exercicios.lifesystems.dev/` e a API atende
+`https://exercicios.lifesystems.dev/api/`. O lint mantém os avisos preexistentes.
