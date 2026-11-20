@@ -41,6 +41,9 @@ export function Login() {
   return (
     <LayoutAutenticacao>
       <form className="login__cartao" onSubmit={handleSubmit}>
+        <div className="login__marca" aria-label="Meraki">
+          Meraki
+        </div>
         <h2 className="login__titulo">Entrar</h2>
         <p className="login__subtitulo">Informe seu email e senha para acessar o sistema.</p>
 

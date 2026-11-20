@@ -6,6 +6,10 @@ import { LayoutPrincipal } from './layout/LayoutPrincipal';
 import { AdminInicio } from './paginas/admin/AdminInicio';
 import { CadastroParticipante } from './paginas/admin/CadastroParticipante';
 import { CadastroPesquisador } from './paginas/admin/CadastroPesquisador';
+import { EditarParticipante } from './paginas/admin/EditarParticipante';
+import { EditarPesquisador } from './paginas/admin/EditarPesquisador';
+import { GerenciarParticipantes } from './paginas/admin/GerenciarParticipantes';
+import { GerenciarPesquisadores } from './paginas/admin/GerenciarPesquisadores';
 import { Categorias } from './paginas/Categorias';
 import { Dashboard } from './paginas/Dashboard';
 import { EsqueciSenha } from './paginas/EsqueciSenha';
@@ -38,8 +42,12 @@ function App() {
 
         <Route path="/admin" element={<LayoutAdmin />}>
           <Route index element={<AdminInicio />} />
-          <Route path="pesquisadores/novo" element={<CadastroPesquisador />} />
+          <Route path="participantes" element={<GerenciarParticipantes />} />
           <Route path="participantes/novo" element={<CadastroParticipante />} />
+          <Route path="participantes/:id/editar" element={<EditarParticipante />} />
+          <Route path="pesquisadores" element={<GerenciarPesquisadores />} />
+          <Route path="pesquisadores/novo" element={<CadastroPesquisador />} />
+          <Route path="pesquisadores/:id/editar" element={<EditarPesquisador />} />
         </Route>
 
         <Route path="/login" element={<Login />} />

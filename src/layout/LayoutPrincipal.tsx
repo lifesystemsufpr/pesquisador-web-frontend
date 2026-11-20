@@ -1,6 +1,6 @@
-import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 
-import { obterSessao, rotaInicial } from '../api/autenticacao';
+import { obterSessao } from '../api/autenticacao';
 import { Sidebar } from './Sidebar';
 
 export function LayoutPrincipal() {
@@ -12,15 +12,22 @@ export function LayoutPrincipal() {
     return <Navigate to="/login" replace state={{ origem: location.pathname + location.search }} />;
   }
 
-  // Estas telas são do pesquisador; o administrador tem a área própria.
-  if (usuario.tipo !== 'PESQUISADOR') {
-    return <Navigate to={rotaInicial(usuario)} replace />;
+  // Pesquisador e administrador podem usar a área de protocolos (treinos, exercícios etc.).
+  if (usuario.tipo !== 'PESQUISADOR' && usuario.tipo !== 'ADMIN') {
+    return <Navigate to="/login" replace />;
   }
 
   return (
     <div className="layout">
-      <Sidebar pesquisador={usuario} />
+      <Sidebar usuario={usuario} />
       <div className="layout__conteudo">
+        {usuario.tipo === 'ADMIN' ? (
+          <div className="layout__barra-admin">
+            <Link to="/admin" className="layout__voltar-admin">
+              ← Voltar para Área do Administrador
+            </Link>
+          </div>
+        ) : null}
         <main className="layout__pagina">
           <Outlet />
         </main>

@@ -1,29 +1,23 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 
 import { encerrarSessao } from '../api/autenticacao';
-import type { PesquisadorLogado } from '../types/api';
-import { IconeAvaliacoes, IconeChevron, IconeInstituicoes, IconeSair, IconeTreinos, IconeUsuarios } from './icones';
+import { LogoMeraki } from '../componentes/LogoMeraki';
+import type { UsuarioLogado } from '../types/api';
+import { IconeChevron, IconeSair, IconeTreinos, IconeUsuarios } from './icones';
 
-const itensEstaticos = [
-  { rotulo: 'Usuários', Icone: IconeUsuarios },
-  { rotulo: 'Instituições', Icone: IconeInstituicoes },
-  { rotulo: 'Avaliações', Icone: IconeAvaliacoes },
-];
-
-// As páginas ficam como subitens de "Treinos".
+// Subitens da seção Treinos — ordem fixa do menu do pesquisador.
 const subItensTreinos = [
-  { rota: '/exercicios', rotulo: 'Biblioteca de exercícios' },
-  { rota: '/treinos', rotulo: 'Planos de Treino' },
   { rota: '/dashboard', rotulo: 'Painel de indicadores' },
   { rota: '/categorias', rotulo: 'Categorias' },
-  { rota: '/participantes', rotulo: 'Participantes' },
+  { rota: '/exercicios', rotulo: 'Biblioteca de exercícios' },
+  { rota: '/treinos', rotulo: 'Planos de treino' },
 ];
 
 type SidebarProps = {
-  pesquisador: PesquisadorLogado;
+  usuario: UsuarioLogado;
 };
 
-export function Sidebar({ pesquisador }: SidebarProps) {
+export function Sidebar({ usuario }: SidebarProps) {
   const navigate = useNavigate();
 
   const handleSair = () => {
@@ -33,21 +27,13 @@ export function Sidebar({ pesquisador }: SidebarProps) {
 
   return (
     <nav className="sidebar">
-      <div className="sidebar__logo" />
+      <div className="sidebar__logo">
+        <LogoMeraki className="sidebar__logo-imagem" tamanho={72} />
+      </div>
 
       <div className="sidebar__rotulo-menu">MENU</div>
 
       <ul className="sidebar__lista">
-        {itensEstaticos.map(({ rotulo, Icone }) => (
-          <li key={rotulo}>
-            <div className="sidebar__link sidebar__link--estatico">
-              <Icone className="sidebar__link-icone" />
-              <span className="sidebar__link-rotulo">{rotulo}</span>
-              <IconeChevron className="sidebar__link-chevron" />
-            </div>
-          </li>
-        ))}
-
         <li>
           <div className="sidebar__link sidebar__link--estatico">
             <IconeTreinos className="sidebar__link-icone" />
@@ -68,12 +54,22 @@ export function Sidebar({ pesquisador }: SidebarProps) {
             ))}
           </ul>
         </li>
+
+        <li>
+          <NavLink
+            to="/participantes"
+            className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--ativo' : ''}`}
+          >
+            <IconeUsuarios className="sidebar__link-icone" />
+            <span className="sidebar__link-rotulo">Participantes</span>
+          </NavLink>
+        </li>
       </ul>
 
       <div className="sidebar__rodape">
         <div className="sidebar__usuario">
-          <span className="sidebar__usuario-nome">{pesquisador.nome}</span>
-          <span className="sidebar__usuario-email">{pesquisador.email}</span>
+          <span className="sidebar__usuario-nome">{usuario.nome}</span>
+          <span className="sidebar__usuario-email">{usuario.email}</span>
         </div>
         <button type="button" className="sidebar__sair" onClick={handleSair} aria-label="Sair" title="Sair">
           <IconeSair className="sidebar__link-icone" />

@@ -90,8 +90,8 @@ export function CadastroParticipante() {
 
   return (
     <div className="admin-formulario">
-      <Link to="/admin" className="admin__voltar">
-        ← Voltar ao início
+      <Link to="/admin/participantes" className="admin__voltar">
+        ← Voltar para participantes
       </Link>
       <h1 className="admin__titulo">Cadastrar participante</h1>
 
@@ -102,8 +102,8 @@ export function CadastroParticipante() {
             <strong>{formatarCpf(cadastrado.cpf)}</strong> e a senha definida aqui.
           </p>
           <div className="admin-formulario__acoes">
-            <Link to="/admin" className="botao botao--contorno">
-              Voltar ao início
+            <Link to="/admin/participantes" className="botao botao--contorno">
+              Voltar para participantes
             </Link>
             <button type="button" className="botao botao--primario" onClick={cadastrarOutro}>
               Cadastrar outro participante
@@ -203,7 +203,7 @@ export function CadastroParticipante() {
           {erro ? <p className="pagina__erro login__erro">{erro}</p> : null}
 
           <div className="admin-formulario__acoes">
-            <Link to="/admin" className="botao botao--contorno">
+            <Link to="/admin/participantes" className="botao botao--contorno">
               Cancelar
             </Link>
             <button type="submit" className="botao botao--primario" disabled={salvando}>

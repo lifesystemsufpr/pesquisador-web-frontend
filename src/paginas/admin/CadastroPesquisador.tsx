@@ -57,8 +57,8 @@ export function CadastroPesquisador() {
 
   return (
     <div className="admin-formulario">
-      <Link to="/admin" className="admin__voltar">
-        ← Voltar ao início
+      <Link to="/admin/pesquisadores" className="admin__voltar">
+        ← Voltar para pesquisadores
       </Link>
       <h1 className="admin__titulo">Cadastrar pesquisador</h1>
 
@@ -69,8 +69,8 @@ export function CadastroPesquisador() {
             <strong>{cadastrado.email}</strong> e a senha definida aqui.
           </p>
           <div className="admin-formulario__acoes">
-            <Link to="/admin" className="botao botao--contorno">
-              Voltar ao início
+            <Link to="/admin/pesquisadores" className="botao botao--contorno">
+              Voltar para pesquisadores
             </Link>
             <button type="button" className="botao botao--primario" onClick={cadastrarOutro}>
               Cadastrar outro pesquisador
@@ -121,7 +121,7 @@ export function CadastroPesquisador() {
           {erro ? <p className="pagina__erro login__erro">{erro}</p> : null}
 
           <div className="admin-formulario__acoes">
-            <Link to="/admin" className="botao botao--contorno">
+            <Link to="/admin/pesquisadores" className="botao botao--contorno">
               Cancelar
             </Link>
             <button type="submit" className="botao botao--primario" disabled={salvando}>

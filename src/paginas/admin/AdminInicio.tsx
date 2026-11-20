@@ -1,20 +1,27 @@
 import { Link } from 'react-router-dom';
 
 import { obterSessao } from '../../api/autenticacao';
-import { IconePesquisador, IconeUsuarios } from '../../layout/icones';
+import { IconePesquisador, IconeTreinos, IconeUsuarios } from '../../layout/icones';
 
 const acoes = [
   {
-    rota: '/admin/participantes/novo',
-    titulo: 'Cadastrar participante',
-    descricao: 'Crie o acesso de um participante ao aplicativo de treinos, com nome, CPF, email e senha.',
+    rota: '/admin/participantes',
+    titulo: 'Gerenciar Participantes',
+    descricao:
+      'Crie o acesso de um participante ao sistema, visualize todos os participantes cadastrados e edite seus dados.',
     Icone: IconeUsuarios,
   },
   {
-    rota: '/admin/pesquisadores/novo',
-    titulo: 'Cadastrar pesquisador',
-    descricao: 'Crie o acesso de um pesquisador à área web, com nome, email e senha.',
+    rota: '/admin/pesquisadores',
+    titulo: 'Gerenciar Pesquisadores',
+    descricao: 'Cadastre e visualize todos os pesquisadores cadastrados e altere seus dados.',
     Icone: IconePesquisador,
+  },
+  {
+    rota: '/dashboard',
+    titulo: 'Ver Protocolos de Treino',
+    descricao: 'Acesse a área de gestão de treinos, exercícios, categorias e painel de indicadores.',
+    Icone: IconeTreinos,
   },
 ];
 

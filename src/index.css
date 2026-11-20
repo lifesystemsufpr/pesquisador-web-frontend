@@ -34,8 +34,25 @@ body {
 }
 
 .sidebar__logo {
-  height: 150px;
-  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 28px;
+  padding: 4px 12px 8px;
+}
+
+.sidebar__logo-imagem {
+  display: block;
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  border-radius: 16px;
+}
+
+.sidebar__link--ativo {
+  background: var(--azul-sidebar-ativo);
+  color: #ffffff;
+  font-weight: 700;
 }
 
 .sidebar__rotulo-menu {
@@ -123,6 +140,24 @@ body {
   flex: 1;
   display: flex;
   flex-direction: column;
+  min-width: 0;
+}
+
+.layout__barra-admin {
+  padding: 14px 28px 0;
+}
+
+.layout__voltar-admin {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--azul);
+  text-decoration: none;
+}
+
+.layout__voltar-admin:hover {
+  text-decoration: underline;
 }
 
 .layout__pagina {
@@ -809,9 +844,29 @@ body {
   justify-content: center;
 }
 
+.login__painel-logo {
+  display: block;
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+  border-radius: 20px;
+  margin-bottom: 20px;
+}
+
 .login__painel-titulo {
   margin: 0 0 12px;
   font-size: 32px;
+}
+
+.login__marca {
+  margin: -32px -32px 8px;
+  padding: 28px 32px 32px;
+  background: var(--azul);
+  color: #ffffff;
+  font-size: 34px;
+  line-height: 1.15;
+  font-weight: 800;
+  border-radius: 14px 14px 28px 28px;
 }
 
 .login__painel-texto {
@@ -839,6 +894,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  overflow: hidden;
 }
 
 .login__titulo {
@@ -1111,11 +1167,80 @@ body {
 
 .admin-acoes {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 360px));
+  grid-template-columns: repeat(3, minmax(0, 320px));
   justify-content: center;
-  gap: 28px;
+  gap: 24px;
   width: 100%;
   margin-top: 36px;
+}
+
+.admin-gestao {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.admin-gestao > .admin__voltar {
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
+.admin-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-lista__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--borda);
+}
+
+.admin-lista__item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.admin-lista__item:first-child {
+  padding-top: 0;
+}
+
+.admin-lista__dados {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.admin-lista__nome {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--texto);
+}
+
+.admin-lista__meta {
+  font-size: 13px;
+  color: var(--texto-secundario);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-lista__acoes {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.admin-lista__acoes .botao,
+.admin-lista__item > .botao {
+  text-decoration: none;
 }
 
 .admin-acao {
@@ -1215,6 +1340,12 @@ body {
   text-decoration: none;
 }
 
+@media (max-width: 1100px) {
+  .admin-acoes {
+    grid-template-columns: repeat(2, minmax(0, 320px));
+  }
+}
+
 @media (max-width: 640px) {
   .admin__topo,
   .admin__pagina {
@@ -1232,5 +1363,19 @@ body {
 
   .admin-acoes {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-lista__item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-lista__acoes {
+    justify-content: flex-end;
+  }
+
+  .layout__barra-admin {
+    padding-left: 16px;
+    padding-right: 16px;
   }
 }

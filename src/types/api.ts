@@ -127,12 +127,22 @@ export interface CadastroPesquisadorRequest {
   senha: string;
 }
 
+export interface AtualizarPesquisadorRequest {
+  nome: string;
+  email: string;
+  /** Se omitida ou vazia, a senha atual é mantida. */
+  senha?: string;
+}
+
 export interface PesquisadorCadastrado {
   pesquisadorId: number;
   usuarioId: number;
   nome: string;
   email: string;
 }
+
+/** Item retornado por GET /pesquisadores. */
+export type PesquisadorResumo = PesquisadorCadastrado;
 
 /** Sexo declarado no cadastro (dado demográfico da pesquisa; ver Painel do Pesquisador). */
 export type Sexo = 'FEMININO' | 'MASCULINO';
@@ -147,7 +157,29 @@ export interface CadastroParticipanteRequest {
   sexo: Sexo;
 }
 
+export interface AtualizarParticipanteRequest {
+  nome: string;
+  cpf: string;
+  email: string;
+  /** Se omitida ou vazia, a senha atual é mantida. */
+  senha?: string;
+  dataNascimento: string;
+  sexo: Sexo;
+}
+
 export interface ParticipanteCadastrado {
+  participanteId: number;
+  usuarioId: number;
+  nome: string;
+  email: string;
+  cpf: string;
+  dataAdesao: string;
+  dataNascimento: string | null;
+  sexo: Sexo | null;
+}
+
+/** Item retornado por GET /participantes. */
+export interface ParticipanteResumo {
   participanteId: number;
   usuarioId: number;
   nome: string;
