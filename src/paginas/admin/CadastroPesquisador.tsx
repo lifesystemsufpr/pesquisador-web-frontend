@@ -5,6 +5,7 @@ import { ApiError } from '../../api/client';
 import { cadastrarPesquisador } from '../../api/pesquisadores';
 import { CampoSenha } from '../../componentes/CampoSenha';
 import type { PesquisadorCadastrado } from '../../types/api';
+import { validarEmail } from '../../utils/email';
 import { MENSAGEM_REGRA_SENHA, senhaAtendeRegra } from '../../utils/senha';
 
 const FORMULARIO_VAZIO = { nome: '', email: '', senha: '', confirmacao: '' };
@@ -26,6 +27,11 @@ export function CadastroPesquisador() {
       setErro('No campo Nome completo, informe o nome do pesquisador, não o email.');
       return;
     }
+    const emailValidado = validarEmail(formulario.email);
+    if (!emailValidado.ok) {
+      setErro(emailValidado.erro);
+      return;
+    }
     if (!senhaAtendeRegra(formulario.senha)) {
       setErro(MENSAGEM_REGRA_SENHA);
       return;
@@ -39,7 +45,7 @@ export function CadastroPesquisador() {
     try {
       const pesquisador = await cadastrarPesquisador({
         nome: formulario.nome.trim(),
-        email: formulario.email.trim(),
+        email: emailValidado.email,
         senha: formulario.senha,
       });
       setCadastrado(pesquisador);

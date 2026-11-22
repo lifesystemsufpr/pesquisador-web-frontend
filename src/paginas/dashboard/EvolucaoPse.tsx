@@ -20,6 +20,27 @@ function posicaoY(valor: number): number {
   return 100 - (valor / PSE_MAXIMA) * 100;
 }
 
+/** Quebra a série em segmentos contínuos, ignorando semanas sem resposta (`null`). */
+function segmentosPolyline(valores: (number | null)[], totalSemanas: number): string[] {
+  const segmentos: string[] = [];
+  let pontosAtuais: string[] = [];
+
+  valores.forEach((valor, indice) => {
+    if (typeof valor === 'number') {
+      pontosAtuais.push(`${posicaoX(indice, totalSemanas)},${posicaoY(valor)}`);
+    } else if (pontosAtuais.length > 0) {
+      if (pontosAtuais.length >= 2) segmentos.push(pontosAtuais.join(' '));
+      pontosAtuais = [];
+    }
+  });
+
+  if (pontosAtuais.length >= 2) {
+    segmentos.push(pontosAtuais.join(' '));
+  }
+
+  return segmentos;
+}
+
 /**
  * Linhas desenhadas em SVG com viewBox 0–100 esticado (preserveAspectRatio="none") e
  * `vector-effect: non-scaling-stroke`; rótulos e pontos são HTML posicionados em %.
@@ -28,6 +49,9 @@ function posicaoY(valor: number): number {
  * Interatividade: clicar em uma linha (ou na legenda correspondente) isola aquela
  * série, ocultando as outras duas. Clicar novamente na mesma série (ou na legenda)
  * desfaz o isolamento e volta a mostrar as três linhas.
+ *
+ * Semanas sem OMNI de sessão válida (≥50%) vêm como `null` e abrem lacuna no traço
+ * — o backend não inventa PSE nem faz carry-forward.
  */
 export function EvolucaoPse({ dados }: { dados: EvolucaoPseDados }) {
   const totalSemanas = dados.semanas.length;
@@ -87,19 +111,22 @@ export function EvolucaoPse({ dados }: { dados: EvolucaoPseDados }) {
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             {dados.series.map((serie) => {
               const oculta = faseIsolada !== null && faseIsolada !== serie.fase;
-              const pontos = serie.valores.map((v, i) => `${posicaoX(i, totalSemanas)},${posicaoY(v)}`).join(' ');
+              const segmentos = segmentosPolyline(serie.valores, totalSemanas);
               return (
                 <g key={serie.fase}>
-                  <polyline
-                    className={`painel-linhas__serie painel-nivel--${serie.fase}${oculta ? ' painel-linhas__serie--oculta' : ''}`}
-                    points={pontos}
-                  />
-                  {/* Faixa invisível e mais larga por cima da linha real, só para facilitar o clique. */}
-                  <polyline
-                    className="painel-linhas__serie-alvo"
-                    points={pontos}
-                    onClick={() => alternarIsolamento(serie.fase)}
-                  />
+                  {segmentos.map((pontos, i) => (
+                    <g key={`${serie.fase}-seg-${i}`}>
+                      <polyline
+                        className={`painel-linhas__serie painel-nivel--${serie.fase}${oculta ? ' painel-linhas__serie--oculta' : ''}`}
+                        points={pontos}
+                      />
+                      <polyline
+                        className="painel-linhas__serie-alvo"
+                        points={pontos}
+                        onClick={() => alternarIsolamento(serie.fase)}
+                      />
+                    </g>
+                  ))}
                 </g>
               );
             })}
@@ -107,15 +134,18 @@ export function EvolucaoPse({ dados }: { dados: EvolucaoPseDados }) {
 
           {dados.series.map((serie) => {
             const oculto = faseIsolada !== null && faseIsolada !== serie.fase;
-            return serie.valores.map((valor, indice) => (
-              <span
-                key={`${serie.fase}-${indice}`}
-                className={`painel-linhas__ponto painel-nivel--${serie.fase}${oculto ? ' painel-linhas__ponto--oculto' : ''}`}
-                style={{ left: `${posicaoX(indice, totalSemanas)}%`, top: `${posicaoY(valor)}%` }}
-                onClick={() => alternarIsolamento(serie.fase)}
-                title={`${ROTULO_FASE[serie.fase]} · ${dados.semanas[indice]}: PSE ${formatarDecimal(valor)}`}
-              />
-            ));
+            return serie.valores.map((valor, indice) => {
+              if (typeof valor !== 'number') return null;
+              return (
+                <span
+                  key={`${serie.fase}-${indice}`}
+                  className={`painel-linhas__ponto painel-nivel--${serie.fase}${oculto ? ' painel-linhas__ponto--oculto' : ''}`}
+                  style={{ left: `${posicaoX(indice, totalSemanas)}%`, top: `${posicaoY(valor)}%` }}
+                  onClick={() => alternarIsolamento(serie.fase)}
+                  title={`${ROTULO_FASE[serie.fase]} · ${dados.semanas[indice]}: PSE ${formatarDecimal(valor)}`}
+                />
+              );
+            });
           })}
         </div>
 

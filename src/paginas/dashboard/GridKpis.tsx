@@ -46,7 +46,7 @@ function montarCartoes(kpis: KpisDashboard, periodoDias: PeriodoDias): CartaoKpi
       id: 'adesao',
       rotulo: 'Taxa de adesão',
       valor: formatarPercentual(kpis.taxaAdesaoPct),
-      complemento: `${formatarComSinal(kpis.variacaoAdesaoPp)} p.p. vs. mês anterior`,
+      complemento: `${formatarComSinal(kpis.variacaoAdesaoPp)} p.p. vs. período anterior`,
       dica: DICA_ADESAO,
       tom: tomDaVariacao(kpis.variacaoAdesaoPp),
     },
