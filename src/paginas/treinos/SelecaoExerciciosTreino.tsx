@@ -46,6 +46,7 @@ export function SelecaoExerciciosTreino({
   const exerciciosFiltrados = React.useMemo(() => {
     const termo = busca.trim().toLowerCase();
     return exerciciosDisponiveis.filter((exercicio) => {
+      if (!exercicio.ativo) return false;
       if (categoriaId !== null && exercicio.categoriaId !== categoriaId) return false;
       if (termo && !exercicio.nome.toLowerCase().includes(termo)) return false;
       return true;

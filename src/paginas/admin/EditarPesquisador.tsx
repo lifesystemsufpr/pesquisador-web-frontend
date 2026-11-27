@@ -5,6 +5,7 @@ import { ApiError } from '../../api/client';
 import { atualizarPesquisador, listarPesquisadores } from '../../api/pesquisadores';
 import { CampoSenha } from '../../componentes/CampoSenha';
 import type { PesquisadorResumo } from '../../types/api';
+import { validarEmail } from '../../utils/email';
 import { MENSAGEM_REGRA_SENHA, senhaAtendeRegra } from '../../utils/senha';
 
 type Formulario = {
@@ -90,6 +91,11 @@ export function EditarPesquisador() {
       setErro('No campo Nome completo, informe o nome do pesquisador, não o email.');
       return;
     }
+    const emailValidado = validarEmail(formulario.email);
+    if (!emailValidado.ok) {
+      setErro(emailValidado.erro);
+      return;
+    }
     if (formulario.senha || formulario.confirmacao) {
       if (!senhaAtendeRegra(formulario.senha)) {
         setErro(MENSAGEM_REGRA_SENHA);
@@ -105,7 +111,7 @@ export function EditarPesquisador() {
     try {
       await atualizarPesquisador(pesquisadorId, {
         nome: formulario.nome.trim(),
-        email: formulario.email.trim(),
+        email: emailValidado.email,
         ...(formulario.senha ? { senha: formulario.senha } : {}),
       });
       setSucesso(true);

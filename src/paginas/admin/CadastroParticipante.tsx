@@ -6,6 +6,7 @@ import { cadastrarParticipante } from '../../api/participantes';
 import { CampoSenha } from '../../componentes/CampoSenha';
 import type { ParticipanteCadastrado, Sexo } from '../../types/api';
 import { apenasDigitosCpf, cpfValido, formatarCpf } from '../../utils/cpf';
+import { validarEmail } from '../../utils/email';
 import { MENSAGEM_REGRA_SENHA, senhaAtendeRegra } from '../../utils/senha';
 
 const FORMULARIO_VAZIO = {
@@ -40,6 +41,11 @@ export function CadastroParticipante() {
       setErro('No campo Nome completo, informe o nome do participante, não o email.');
       return;
     }
+    const emailValidado = validarEmail(formulario.email);
+    if (!emailValidado.ok) {
+      setErro(emailValidado.erro);
+      return;
+    }
     if (!cpfValido(formulario.cpf)) {
       setErro('Informe um CPF válido.');
       return;
@@ -70,7 +76,7 @@ export function CadastroParticipante() {
       const participante = await cadastrarParticipante({
         nome: formulario.nome.trim(),
         cpf: apenasDigitosCpf(formulario.cpf),
-        email: formulario.email.trim(),
+        email: emailValidado.email,
         senha: formulario.senha,
         dataNascimento: formulario.dataNascimento,
         sexo: formulario.sexo as Sexo,

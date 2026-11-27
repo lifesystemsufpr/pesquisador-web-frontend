@@ -139,8 +139,11 @@ export interface KpisDashboard {
 
 export interface SerieEsforco {
   fase: Fase;
-  /** PSE média por semana (0–10); mesmo tamanho de `EvolucaoPse.semanas`. */
-  valores: number[];
+  /**
+   * PSE média por semana (0–10); mesmo tamanho de `EvolucaoPse.semanas`.
+   * `null` = semana sem respostas OMNI de sessões válidas (≥50%) — sem inventar nem carregar valor.
+   */
+  valores: (number | null)[];
 }
 
 export interface EvolucaoPse {
