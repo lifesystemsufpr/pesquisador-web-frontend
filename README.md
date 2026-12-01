@@ -36,7 +36,6 @@ Requisitos para rodar localmente: Node.js 24 e npm. O Vite sobe em `http://local
 ## Acesso
 
 - Login: `POST /web/login`, com e-mail e senha. A sessão fica em `localStorage` (`usuarioLogado`).
-- O administrador recebe um token, enviado em `Authorization: Bearer <token>`. O pesquisador entra sem token.
 - Sem sessão, as páginas internas levam a `/login`. `/admin` aceita só administrador.
 - Redefinir senha (`/esqueci-senha`): `PATCH /pesquisadores/senha`, com 8 ou mais caracteres, letra e número.
 - Contas de demonstração, criadas pelo seed da API (que apaga o banco): `admin@ufpr.br` / `admin123` e `pesquisador@ufpr.br` / `pesquisa123`.
