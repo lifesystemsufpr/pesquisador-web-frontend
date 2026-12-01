@@ -99,6 +99,9 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
   const [fase, setFase] = React.useState<FaseTreino>('Iniciante');
   const [nivel, setNivel] = React.useState<NivelTreino>(1);
   const [quantidadeSemanas, setQuantidadeSemanas] = React.useState(4);
+  /** Vazio na criação = backend atribui a próxima ordem da fase+nível. */
+  const [ordem, setOrdem] = React.useState<string>('');
+  const [ativo, setAtivo] = React.useState(true);
   const [exercicios, setExercicios] = React.useState<ExercicioVinculado[]>([]);
 
   const [selecionandoExercicios, setSelecionandoExercicios] = React.useState(false);
@@ -134,7 +137,13 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
         setFase(detalhe.fase);
         setNivel(detalhe.nivel);
         setQuantidadeSemanas(detalhe.quantidadeSemanas);
-        setExercicios(detalhe.exercicios);
+        setOrdem(String(detalhe.ordem));
+        setAtivo(detalhe.ativo);
+        setExercicios(
+          [...detalhe.exercicios]
+            .sort((a, b) => a.ordem - b.ordem)
+            .map((item, indice) => ({ ...item, ordem: indice + 1 })),
+        );
       })
       .catch((erroCapturado) => {
         if (cancelado) return;
@@ -195,11 +204,28 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
   }
 
   function removerExercicio(exercicioId: number) {
-    setExercicios((atual) => atual.filter((e) => e.exercicioId !== exercicioId));
+    setExercicios((atual) =>
+      atual
+        .filter((e) => e.exercicioId !== exercicioId)
+        .map((item, indice) => ({ ...item, ordem: indice + 1 })),
+    );
     setSelecionadosLote((atual) => {
       const novo = new Set(atual);
       novo.delete(exercicioId);
       return novo;
+    });
+    setModificado(true);
+  }
+
+  function moverExercicio(exercicioId: number, direcao: -1 | 1) {
+    setExercicios((atual) => {
+      const indice = atual.findIndex((e) => e.exercicioId === exercicioId);
+      const destino = indice + direcao;
+      if (indice < 0 || destino < 0 || destino >= atual.length) return atual;
+      const copia = [...atual];
+      const [item] = copia.splice(indice, 1);
+      copia.splice(destino, 0, item);
+      return copia.map((e, i) => ({ ...e, ordem: i + 1 }));
     });
     setModificado(true);
   }
@@ -323,13 +349,21 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
       return;
     }
 
+    const ordemNumero = ordem.trim() === '' ? undefined : Number(ordem);
+    if (ordemNumero !== undefined && (!Number.isInteger(ordemNumero) || ordemNumero <= 0)) {
+      setErro('A ordem na sequência deve ser um número inteiro maior que zero.');
+      return;
+    }
+
     const dados: TreinoCriarRequest = {
       nome: nome.trim(),
       instrucao: instrucao.trim(),
       fase,
       nivel,
       quantidadeSemanas: Number(quantidadeSemanas),
-      exercicios,
+      ...(ordemNumero !== undefined ? { ordem: ordemNumero } : {}),
+      ativo,
+      exercicios: exercicios.map((item, indice) => ({ ...item, ordem: indice + 1 })),
     };
 
     setSalvando(true);
@@ -512,6 +546,33 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
                 />
                 <span>Semanas</span>
               </div>
+            </label>
+            <label className="campo">
+              Ordem na sequência (fase + nível)
+              <input
+                type="number"
+                min={1}
+                value={ordem}
+                onChange={(e) => {
+                  setOrdem(e.target.value);
+                  marcarModificado();
+                }}
+                placeholder={modoAtual === 'criar' ? 'Automática se vazio' : undefined}
+                disabled={somenteLeitura}
+                title="Define a sequência A→B→C no app. Ao concluir o último, o participante volta ao primeiro."
+              />
+            </label>
+            <label className="campo campo--checkbox">
+              <input
+                type="checkbox"
+                checked={ativo}
+                onChange={(e) => {
+                  setAtivo(e.target.checked);
+                  marcarModificado();
+                }}
+                disabled={somenteLeitura}
+              />
+              Treino ativo (disponível no app)
             </label>
             <div className="formulario__duracao">
               <span>Duração Estimada</span>
@@ -753,6 +814,24 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
                           <td>
                             {/* O flex fica num div: aplicado direto no <td> ele quebra o alinhamento da linha. */}
                             <div className="tabela__acoes">
+                              <button
+                                type="button"
+                                onClick={() => moverExercicio(exercicio.exercicioId, -1)}
+                                disabled={indice === 0}
+                                aria-label={`Subir ${exercicio.nome} na ordem`}
+                                title="Subir na ordem"
+                              >
+                                ↑
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => moverExercicio(exercicio.exercicioId, 1)}
+                                disabled={indice === exerciciosDetalhados.length - 1}
+                                aria-label={`Descer ${exercicio.nome} na ordem`}
+                                title="Descer na ordem"
+                              >
+                                ↓
+                              </button>
                               <button
                                 type="button"
                                 onClick={() => removerExercicio(exercicio.exercicioId)}

@@ -6,6 +6,7 @@ import { atualizarParticipante, listarParticipantes } from '../../api/participan
 import { CampoSenha } from '../../componentes/CampoSenha';
 import type { FaseCodigo, ParticipanteResumo, Sexo } from '../../types/api';
 import { apenasDigitosCpf, cpfValido, formatarCpf } from '../../utils/cpf';
+import { validarEmail } from '../../utils/email';
 import { OPCOES_FASE, rotuloFase } from '../../utils/fase';
 import { MENSAGEM_REGRA_SENHA, senhaAtendeRegra } from '../../utils/senha';
 
@@ -107,6 +108,11 @@ export function EditarParticipante() {
       setErro('No campo Nome completo, informe o nome do participante, não o email.');
       return;
     }
+    const emailValidado = validarEmail(formulario.email);
+    if (!emailValidado.ok) {
+      setErro(emailValidado.erro);
+      return;
+    }
     if (!cpfValido(formulario.cpf)) {
       setErro('Informe um CPF válido.');
       return;
@@ -139,7 +145,7 @@ export function EditarParticipante() {
       const atualizado = await atualizarParticipante(participanteId, {
         nome: formulario.nome.trim(),
         cpf: apenasDigitosCpf(formulario.cpf),
-        email: formulario.email.trim(),
+        email: emailValidado.email,
         dataNascimento: formulario.dataNascimento,
         sexo: formulario.sexo as Sexo,
         faseInicial: formulario.faseInicial,

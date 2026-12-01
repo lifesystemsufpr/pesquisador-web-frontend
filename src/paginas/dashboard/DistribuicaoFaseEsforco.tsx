@@ -5,7 +5,7 @@ import { ROTULO_FAIXA_ESFORCO, ROTULO_FASE } from './dashboard.types';
 import type { FaseEsforco } from './dashboard.types';
 
 /**
- * Detalha a percepção de esforço (faixas OMNI 0–3 / 4–6 / 7–10) dentro de cada fase.
+ * Detalha a percepção de esforço (faixas OMNI 0–4 / 5–6 / 7–10) dentro de cada fase.
  * A distribuição geral entre fases fica no gráfico de pizza (`DistribuicaoFase`),
  * por isso este card não repete a barra/% de participação por fase.
  */

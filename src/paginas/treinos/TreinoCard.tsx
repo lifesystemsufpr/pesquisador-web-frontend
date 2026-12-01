@@ -46,7 +46,10 @@ export function TreinoCard({ treino, onVisualizar, onEditar, onExcluir }: Treino
       </div>
 
       <h3 className="treino-card__nome">{treino.nome}</h3>
-      <span className="treino-card__nivel">Nível {treino.nivel}</span>
+      <span className="treino-card__nivel">
+        Nível {treino.nivel} · Ordem {treino.ordem}
+        {!treino.ativo ? ' · Inativo' : ''}
+      </span>
 
       <div className="treino-card__acoes">
         <button

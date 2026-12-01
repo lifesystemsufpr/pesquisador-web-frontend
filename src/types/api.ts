@@ -58,6 +58,12 @@ export interface TreinoCriarRequest {
   fase: FaseTreino;
   nivel: NivelTreino;
   quantidadeSemanas: number;
+  /**
+   * Ordem sequencial do treino na mesma fase+nível (1, 2, 3…).
+   * Se omitido na criação, o backend atribui o próximo valor automaticamente.
+   */
+  ordem?: number;
+  ativo?: boolean;
   exercicios: ExercicioVinculado[];
 }
 
@@ -70,6 +76,9 @@ export interface TreinoResumo {
   nome: string;
   fase: FaseTreino;
   nivel: NivelTreino;
+  /** Posição na sequência A→B→C… dentro da fase+nível. */
+  ordem: number;
+  ativo: boolean;
   quantidadeSemanas: number;
   duracaoEstimadaMinutos: number;
   quantidadeExercicios: number;
@@ -82,6 +91,8 @@ export interface TreinoDetalhe {
   instrucao: string;
   fase: FaseTreino;
   nivel: NivelTreino;
+  ordem: number;
+  ativo: boolean;
   quantidadeSemanas: number;
   duracaoEstimadaMinutos: number;
   exercicios: ExercicioVinculado[];
