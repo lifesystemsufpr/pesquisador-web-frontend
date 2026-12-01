@@ -6,6 +6,7 @@ import { listarParticipantes } from '../../api/participantes';
 import { IconeBusca, IconePlus } from '../../componentes/icones';
 import type { ParticipanteResumo } from '../../types/api';
 import { formatarCpf } from '../../utils/cpf';
+import { rotuloFase } from '../../utils/fase';
 
 export function GerenciarParticipantes() {
   const [participantes, setParticipantes] = React.useState<ParticipanteResumo[] | null>(null);
@@ -83,7 +84,8 @@ export function GerenciarParticipantes() {
                 <div className="admin-lista__dados">
                   <span className="admin-lista__nome">{participante.nome}</span>
                   <span className="admin-lista__meta">
-                    {participante.email} · CPF {formatarCpf(participante.cpf)}
+                    {participante.email} · CPF {formatarCpf(participante.cpf)} · Fase{' '}
+                    {rotuloFase(participante.faseAtual)}
                   </span>
                 </div>
                 <Link

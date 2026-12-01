@@ -4,8 +4,9 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-route
 import { ApiError } from '../../api/client';
 import { atualizarParticipante, listarParticipantes } from '../../api/participantes';
 import { CampoSenha } from '../../componentes/CampoSenha';
-import type { ParticipanteResumo, Sexo } from '../../types/api';
+import type { FaseCodigo, ParticipanteResumo, Sexo } from '../../types/api';
 import { apenasDigitosCpf, cpfValido, formatarCpf } from '../../utils/cpf';
+import { OPCOES_FASE, rotuloFase } from '../../utils/fase';
 import { MENSAGEM_REGRA_SENHA, senhaAtendeRegra } from '../../utils/senha';
 
 function hojeFormatado(): string {
@@ -20,6 +21,7 @@ type Formulario = {
   confirmacao: string;
   dataNascimento: string;
   sexo: Sexo | '';
+  faseInicial: FaseCodigo;
 };
 
 function formularioDe(participante: ParticipanteResumo): Formulario {
@@ -31,6 +33,7 @@ function formularioDe(participante: ParticipanteResumo): Formulario {
     confirmacao: '',
     dataNascimento: participante.dataNascimento ?? '',
     sexo: participante.sexo ?? '',
+    faseInicial: participante.faseInicial ?? 'INICIANTE',
   };
 }
 
@@ -41,11 +44,13 @@ export function EditarParticipante() {
   const navigate = useNavigate();
   const participanteInicial = (location.state as { participante?: ParticipanteResumo } | null)?.participante;
 
+  const participanteDoState =
+    participanteInicial && participanteInicial.participanteId === participanteId ? participanteInicial : null;
+
   const [formulario, setFormulario] = React.useState<Formulario | null>(
-    participanteInicial && participanteInicial.participanteId === participanteId
-      ? formularioDe(participanteInicial)
-      : null,
+    participanteDoState ? formularioDe(participanteDoState) : null,
   );
+  const [faseAtual, setFaseAtual] = React.useState<FaseCodigo | null>(participanteDoState?.faseAtual ?? null);
   const [carregando, setCarregando] = React.useState(!formulario);
   const [salvando, setSalvando] = React.useState(false);
   const [erro, setErro] = React.useState<string | null>(null);
@@ -67,6 +72,7 @@ export function EditarParticipante() {
           return;
         }
         setFormulario(formularioDe(encontrado));
+        setFaseAtual(encontrado.faseAtual ?? null);
         setCarregando(false);
       })
       .catch((erroCapturado) => {
@@ -130,15 +136,19 @@ export function EditarParticipante() {
 
     setSalvando(true);
     try {
-      await atualizarParticipante(participanteId, {
+      const atualizado = await atualizarParticipante(participanteId, {
         nome: formulario.nome.trim(),
         cpf: apenasDigitosCpf(formulario.cpf),
         email: formulario.email.trim(),
         dataNascimento: formulario.dataNascimento,
         sexo: formulario.sexo as Sexo,
+        faseInicial: formulario.faseInicial,
         ...(formulario.senha ? { senha: formulario.senha } : {}),
       });
       setSucesso(true);
+      if (atualizado.faseAtual) {
+        setFaseAtual(atualizado.faseAtual);
+      }
       setFormulario((atual) => (atual ? { ...atual, senha: '', confirmacao: '' } : atual));
     } catch (erroCapturado) {
       setErro(erroCapturado instanceof ApiError ? erroCapturado.message : 'Não foi possível salvar as alterações.');
@@ -228,18 +238,43 @@ export function EditarParticipante() {
             </label>
           </div>
 
+          <label className="campo">
+            Fase inicial
+            <select
+              value={formulario.faseInicial}
+              onChange={(evento) =>
+                setFormulario((atual) =>
+                  atual ? { ...atual, faseInicial: evento.target.value as FaseCodigo } : atual,
+                )
+              }
+              required
+            >
+              {OPCOES_FASE.map((opcao) => (
+                <option key={opcao.valor} value={opcao.valor}>
+                  {opcao.rotulo}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="admin-formulario__dica">
+            {faseAtual ? `Fase atual no programa: ${rotuloFase(faseAtual)}. ` : ''}
+            Alterar a fase inicial recalcula a fase atual a partir dela, considerando os treinos já concluídos.
+          </p>
+
           <div className="admin-formulario__grade">
             <CampoSenha
               rotulo="Nova senha (opcional)"
               valor={formulario.senha}
               onChange={atualizar('senha')}
               autoComplete="new-password"
+              obrigatorio={false}
             />
             <CampoSenha
               rotulo="Confirmar nova senha"
               valor={formulario.confirmacao}
               onChange={atualizar('confirmacao')}
               autoComplete="new-password"
+              obrigatorio={false}
             />
           </div>
           <p className="admin-formulario__dica">

@@ -9,9 +9,19 @@ type CampoSenhaProps = {
   placeholder?: string;
   autoComplete: 'current-password' | 'new-password';
   autoFocus?: boolean;
+  /** Padrão `true`. Use `false` nas telas de edição, onde a senha em branco mantém a atual. */
+  obrigatorio?: boolean;
 };
 
-export function CampoSenha({ rotulo, valor, onChange, placeholder, autoComplete, autoFocus }: CampoSenhaProps) {
+export function CampoSenha({
+  rotulo,
+  valor,
+  onChange,
+  placeholder,
+  autoComplete,
+  autoFocus,
+  obrigatorio = true,
+}: CampoSenhaProps) {
   const [mostrarSenha, setMostrarSenha] = React.useState(false);
 
   return (
@@ -25,7 +35,7 @@ export function CampoSenha({ rotulo, valor, onChange, placeholder, autoComplete,
           placeholder={placeholder}
           autoComplete={autoComplete}
           autoFocus={autoFocus}
-          required
+          required={obrigatorio}
         />
         <button
           type="button"
