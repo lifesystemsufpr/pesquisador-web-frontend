@@ -23,12 +23,21 @@ export const VELOCIDADES_EXECUCAO: { valor: number; rotulo: string }[] = [
 export interface Exercicio {
   id: number;
   nome: string;
-  videoUrl: string;
+  /** Vídeo exibido no app para participantes com avatar feminino. */
+  videoUrlFeminino: string;
+  /** Vídeo exibido no app para participantes com avatar masculino. */
+  videoUrlMasculino: string;
   instrucao: string[];
   categoriaId: number;
+  /** Inativo: some da seleção para novos treinos, mas continua nos treinos que já o usam. */
   ativo: boolean;
+  /** Usado em algum treino ou sessão: não pode ser excluído, só inativado. */
+  emUso?: boolean;
   criadoEm?: string;
 }
+
+/** Gênero do avatar escolhido pelo participante: define qual vídeo do exercício ele vê. */
+export type GeneroAvatar = 'FEMININO' | 'MASCULINO';
 
 export type FaseTreino = 'Iniciante' | 'Intermediário' | 'Avançado';
 export type NivelTreino = number;
@@ -40,8 +49,9 @@ export interface ExercicioVinculado {
   series: number;
   descansoSegundos: number;
   descansoTransicaoSegundos: number;
-  multiplicadorVelocidade: number;
-  /** Velocidade de reprodução do vídeo deste exercício no app (1 = original). */
+  /** Tempo de cada série, em segundos ("Tempo de Série"). */
+  tempoSerieSegundos: number;
+  /** Velocidade de reprodução do vídeo deste exercício no app (1 = original). Não altera o tempo da série. */
   velocidadeExecucao: number;
 }
 
@@ -82,6 +92,8 @@ export interface TreinoResumo {
   quantidadeSemanas: number;
   duracaoEstimadaMinutos: number;
   quantidadeExercicios: number;
+  /** Já realizado por algum participante: não pode ser excluído nem ter a estrutura alterada. */
+  possuiSessoes: boolean;
 }
 
 /** Retornado por GET /treinos/{id}, POST /treinos e PUT /treinos/{id} */
@@ -95,6 +107,8 @@ export interface TreinoDetalhe {
   ativo: boolean;
   quantidadeSemanas: number;
   duracaoEstimadaMinutos: number;
+  /** Já realizado por algum participante: só nome, instrução e ativo podem ser alterados. */
+  possuiSessoes: boolean;
   exercicios: ExercicioVinculado[];
 }
 

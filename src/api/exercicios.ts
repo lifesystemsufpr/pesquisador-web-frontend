@@ -26,7 +26,12 @@ export interface DadosExercicio {
   nome: string;
   categoriaId: number;
   instrucao?: string[];
-  video?: File;
+  /** Vídeo para o avatar feminino (obrigatório no cadastro). */
+  videoFeminino?: File;
+  /** Vídeo para o avatar masculino (obrigatório no cadastro). */
+  videoMasculino?: File;
+  /** Só na edição: false tira o exercício da biblioteca para novos treinos. */
+  ativo?: boolean;
 }
 
 function montarFormData(dados: Partial<DadosExercicio>): FormData {
@@ -34,11 +39,15 @@ function montarFormData(dados: Partial<DadosExercicio>): FormData {
   if (dados.nome !== undefined) formData.set('nome', dados.nome);
   if (dados.categoriaId !== undefined) formData.set('categoriaId', String(dados.categoriaId));
   if (dados.instrucao !== undefined) formData.set('instrucao', JSON.stringify(dados.instrucao));
-  if (dados.video) formData.set('video', dados.video);
+  if (dados.videoFeminino) formData.set('videoFeminino', dados.videoFeminino);
+  if (dados.videoMasculino) formData.set('videoMasculino', dados.videoMasculino);
+  if (dados.ativo !== undefined) formData.set('ativo', String(dados.ativo));
   return formData;
 }
 
-export function criarExercicio(dados: DadosExercicio & { video: File }): Promise<Exercicio> {
+export function criarExercicio(
+  dados: DadosExercicio & { videoFeminino: File; videoMasculino: File },
+): Promise<Exercicio> {
   return apiRequest<Exercicio>('/exercicios', { method: 'POST', body: montarFormData(dados) });
 }
 
