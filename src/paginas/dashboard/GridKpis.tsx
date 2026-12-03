@@ -53,7 +53,7 @@ function montarCartoes(kpis: KpisDashboard, periodoDias: PeriodoDias): CartaoKpi
     {
       id: 'frequencia',
       rotulo: 'Frequência semanal média',
-      valor: `${formatarInteiro(Math.round(kpis.frequenciaSemanal))}x`,
+      valor: `${kpis.frequenciaSemanal.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}x`,
       tom: 'neutro',
     },
     {

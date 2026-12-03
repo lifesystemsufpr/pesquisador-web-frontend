@@ -137,7 +137,10 @@ export function Exercicios() {
                           <IconePlay />
                         </button>
                       </td>
-                      <td>{exercicio.nome}</td>
+                      <td>
+                        {exercicio.nome}
+                        {!exercicio.ativo ? <span className="etiqueta-inativo">Inativo</span> : null}
+                      </td>
                       <td>
                         {categoria ? (
                           <BadgeCategoria nome={categoria.nome} categoriaId={categoria.id} />

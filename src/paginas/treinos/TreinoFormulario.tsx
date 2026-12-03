@@ -30,21 +30,6 @@ type TreinoFormularioProps = {
 
 const NIVEIS: NivelTreino[] = [1, 2];
 
-/**
- * Mesmo tempo base assumido pelo backend (ver TEMPO_BASE_SEGUNDOS_POR_SERIE em
- * src/utils/treino.ts) para converter o "Tempo de Série" exibido ao usuário em
- * multiplicadorVelocidade, que é o que o backend efetivamente persiste.
- */
-const TEMPO_BASE_SEGUNDOS_POR_SERIE = 40;
-
-function temposerieParaMultiplicador(segundos: number): number {
-  return TEMPO_BASE_SEGUNDOS_POR_SERIE / Math.max(segundos, 1);
-}
-
-function multiplicadorParaTemposerie(multiplicadorVelocidade: number): number {
-  return Math.round(TEMPO_BASE_SEGUNDOS_POR_SERIE / multiplicadorVelocidade);
-}
-
 /** Campos da edição em lote; string vazia significa "manter o valor atual". */
 type CamposEdicaoLote = {
   series: string;
@@ -88,6 +73,12 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
   const somenteLeitura = modoAtual === 'visualizar';
 
   const [treinoCarregado, setTreinoCarregado] = React.useState<TreinoDetalhe | null>(null);
+  /**
+   * Treino já realizado por participantes: a estrutura (fase, nível, semanas, ordem e
+   * exercícios) fica travada para preservar o histórico. Nome, instrução e ativo continuam editáveis.
+   */
+  const estruturaBloqueada = modoAtual === 'editar' && Boolean(treinoCarregado?.possuiSessoes);
+  const estruturaSomenteLeitura = somenteLeitura || estruturaBloqueada;
   const [carregandoDetalhe, setCarregandoDetalhe] = React.useState(Boolean(treinoId));
   const [erroCarregamento, setErroCarregamento] = React.useState<string | null>(null);
 
@@ -195,7 +186,7 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
         series: 3,
         descansoSegundos: 30,
         descansoTransicaoSegundos: 30,
-        multiplicadorVelocidade: temposerieParaMultiplicador(30),
+        tempoSerieSegundos: 30,
         velocidadeExecucao: 1,
       }));
     setExercicios((atual) => [...atual, ...novos]);
@@ -279,7 +270,7 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
           ? {
               ...e,
               ...(series !== undefined ? { series } : {}),
-              ...(tempoSerie !== undefined ? { multiplicadorVelocidade: temposerieParaMultiplicador(tempoSerie) } : {}),
+              ...(tempoSerie !== undefined ? { tempoSerieSegundos: tempoSerie } : {}),
               ...(descanso !== undefined ? { descansoSegundos: descanso } : {}),
               ...(descansoTransicao !== undefined ? { descansoTransicaoSegundos: descansoTransicao } : {}),
               ...(velocidade !== undefined ? { velocidadeExecucao: velocidade } : {}),
@@ -296,15 +287,11 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
     setModificado(true);
   }
 
-  function atualizarVelocidade(exercicioId: number, multiplicadorVelocidade: number) {
+  function atualizarTemposerieExercicio(exercicioId: number, tempoSerieSegundos: number) {
     setExercicios((atual) =>
-      atual.map((e) => (e.exercicioId === exercicioId ? { ...e, multiplicadorVelocidade } : e)),
+      atual.map((e) => (e.exercicioId === exercicioId ? { ...e, tempoSerieSegundos } : e)),
     );
     setModificado(true);
-  }
-
-  function atualizarTemposerieExercicio(exercicioId: number, temposerieSegundos: number) {
-    atualizarVelocidade(exercicioId, temposerieParaMultiplicador(temposerieSegundos));
   }
 
   function atualizarVelocidadeExecucao(exercicioId: number, velocidadeExecucao: number) {
@@ -459,6 +446,14 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
 
         {erro ? <p className="pagina__erro">{erro}</p> : null}
 
+        {estruturaBloqueada ? (
+          <p className="treino-formulario__aviso-uso">
+            Este treino já foi realizado por participantes. Para preservar o histórico, só é possível alterar
+            o nome, a instrução e se ele está ativo. Para mudar fase, nível, semanas, ordem ou exercícios,
+            inative este treino e cadastre um novo.
+          </p>
+        ) : null}
+
         <div className="treino-formulario__grade">
           <div className="cartao">
             <h3>Informações Gerais</h3>
@@ -501,7 +496,7 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
                     setFase(e.target.value as FaseTreino);
                     marcarModificado();
                   }}
-                  disabled={somenteLeitura}
+                  disabled={estruturaSomenteLeitura}
                 >
                   <option value="Iniciante">Iniciante</option>
                   <option value="Intermediário">Intermediário</option>
@@ -516,7 +511,7 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
                     setNivel(Number(e.target.value) as NivelTreino);
                     marcarModificado();
                   }}
-                  disabled={somenteLeitura}
+                  disabled={estruturaSomenteLeitura}
                 >
                   {NIVEIS.map((valor) => (
                     <option key={valor} value={valor}>
@@ -541,7 +536,7 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
                     setQuantidadeSemanas(Number(e.target.value));
                     marcarModificado();
                   }}
-                  disabled={somenteLeitura}
+                  disabled={estruturaSomenteLeitura}
                   required
                 />
                 <span>Semanas</span>
@@ -558,7 +553,7 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
                   marcarModificado();
                 }}
                 placeholder={modoAtual === 'criar' ? 'Automática se vazio' : undefined}
-                disabled={somenteLeitura}
+                disabled={estruturaSomenteLeitura}
                 title="Define a sequência A→B→C no app. Ao concluir o último, o participante volta ao primeiro."
               />
             </label>
@@ -584,20 +579,20 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
         <div className="cartao">
           <div className="formulario__secao-cabecalho">
             <h3>Exercícios Selecionados</h3>
-            {!somenteLeitura ? (
+            {!estruturaSomenteLeitura ? (
               <button type="button" className="botao botao--contorno" onClick={() => setSelecionandoExercicios(true)}>
                 + Adicionar Exercício
               </button>
             ) : null}
           </div>
 
-          {!somenteLeitura && exercicios.length > 1 && selecionadosLote.size === 0 ? (
+          {!estruturaSomenteLeitura && exercicios.length > 1 && selecionadosLote.size === 0 ? (
             <p className="edicao-lote__dica">
               Marque os exercícios na primeira coluna para alterar séries, tempos e velocidade de vários ao mesmo tempo.
             </p>
           ) : null}
 
-          {!somenteLeitura && selecionadosLote.size > 0 ? (
+          {!estruturaSomenteLeitura && selecionadosLote.size > 0 ? (
             <div
               className="edicao-lote"
               role="group"
@@ -705,7 +700,7 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
               <table className="tabela">
                 <thead>
                   <tr>
-                    {!somenteLeitura ? (
+                    {!estruturaSomenteLeitura ? (
                       <th className="tabela__coluna-checkbox">
                         <input
                           type="checkbox"
@@ -726,7 +721,7 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
                     <th className="tabela__coluna-centralizada">Tempo de Série</th>
                     <th className="tabela__coluna-centralizada">Tempo de Descanso entre Séries</th>
                     <th className="tabela__coluna-centralizada">Velocidade de Execução</th>
-                    {!somenteLeitura ? <th>Ações</th> : null}
+                    {!estruturaSomenteLeitura ? <th>Ações</th> : null}
                   </tr>
                 </thead>
                 <tbody>
@@ -737,7 +732,7 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
                           selecionadosLote.has(exercicio.exercicioId) ? 'tabela__linha--selecionada' : undefined
                         }
                       >
-                        {!somenteLeitura ? (
+                        {!estruturaSomenteLeitura ? (
                           <td className="tabela__coluna-checkbox">
                             <input
                               type="checkbox"
@@ -761,7 +756,7 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
                             value={exercicio.series}
                             onChange={(e) => atualizarSeries(exercicio.exercicioId, Number(apenasDigitos(e.target.value)))}
                             aria-label={`Séries de ${exercicio.nome}`}
-                            disabled={somenteLeitura}
+                            disabled={estruturaSomenteLeitura}
                           />
                         </td>
                         <td className="tabela__coluna-centralizada">
@@ -770,10 +765,10 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
                             inputMode="numeric"
                             autoComplete="off"
                             className="tabela__input-numero"
-                            value={multiplicadorParaTemposerie(exercicio.multiplicadorVelocidade)}
+                            value={exercicio.tempoSerieSegundos}
                             onChange={(e) => atualizarTemposerieExercicio(exercicio.exercicioId, Number(apenasDigitos(e.target.value)))}
                             aria-label={`Tempo de série de ${exercicio.nome}`}
-                            disabled={somenteLeitura}
+                            disabled={estruturaSomenteLeitura}
                           />
                         </td>
                         <td className="tabela__coluna-centralizada">
@@ -785,7 +780,7 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
                             value={exercicio.descansoSegundos}
                             onChange={(e) => atualizarDescansoExercicio(exercicio.exercicioId, Number(apenasDigitos(e.target.value)))}
                             aria-label={`Tempo de descanso entre séries de ${exercicio.nome}`}
-                            disabled={somenteLeitura}
+                            disabled={estruturaSomenteLeitura}
                           />
                         </td>
                         <td className="tabela__coluna-centralizada">
@@ -795,7 +790,7 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
                             onChange={(e) => atualizarVelocidadeExecucao(exercicio.exercicioId, Number(e.target.value))}
                             aria-label={`Velocidade de execução do vídeo de ${exercicio.nome}`}
                             title="Velocidade em que o vídeo será exibido ao participante no app"
-                            disabled={somenteLeitura}
+                            disabled={estruturaSomenteLeitura}
                           >
                             {/* Mantém visível um valor salvo que não esteja entre as opções padrão. */}
                             {!VELOCIDADES_EXECUCAO.some((opcao) => opcao.valor === exercicio.velocidadeExecucao) ? (
@@ -810,7 +805,7 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
                             ))}
                           </select>
                         </td>
-                        {!somenteLeitura ? (
+                        {!estruturaSomenteLeitura ? (
                           <td>
                             {/* O flex fica num div: aplicado direto no <td> ele quebra o alinhamento da linha. */}
                             <div className="tabela__acoes">
@@ -846,7 +841,7 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
 
                       {indice < exerciciosDetalhados.length - 1 ? (
                         <tr className="tabela__linha-transicao">
-                          <td colSpan={somenteLeitura ? 3 : 4}>
+                          <td colSpan={estruturaSomenteLeitura ? 3 : 4}>
                             <span className="transicao-exercicios__rotulo">⏱ Descanso entre exercícios</span>
                           </td>
                           <td className="tabela__coluna-centralizada">
@@ -858,10 +853,10 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
                               value={exercicio.descansoTransicaoSegundos}
                               onChange={(e) => atualizarDescansoTransicao(exercicio.exercicioId, Number(apenasDigitos(e.target.value)))}
                               aria-label={`Descanso após ${exercicio.nome}`}
-                              disabled={somenteLeitura}
+                              disabled={estruturaSomenteLeitura}
                             />
                           </td>
-                          <td colSpan={somenteLeitura ? 2 : 3}></td>
+                          <td colSpan={estruturaSomenteLeitura ? 2 : 3}></td>
                         </tr>
                       ) : null}
                     </React.Fragment>
@@ -896,7 +891,7 @@ export function TreinoFormulario({ modo }: TreinoFormularioProps) {
 function calcularDuracaoPreview(exercicios: ExercicioVinculado[]): number {
   if (exercicios.length === 0) return 0;
   const totalSegundos = exercicios.reduce((acumulado, exercicio, indice) => {
-    const tempoExecucaoSegundos = (exercicio.series * TEMPO_BASE_SEGUNDOS_POR_SERIE) / (exercicio.multiplicadorVelocidade || 1);
+    const tempoExecucaoSegundos = exercicio.series * exercicio.tempoSerieSegundos;
     const descansoProprioSegundos = exercicio.descansoSegundos * Math.max(exercicio.series - 1, 0);
     const ehUltimoExercicio = indice === exercicios.length - 1;
     const descansoTransicaoSegundos = ehUltimoExercicio ? 0 : exercicio.descansoTransicaoSegundos;

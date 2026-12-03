@@ -2,12 +2,11 @@ import React from 'react';
 
 import { ApiError } from '../../api/client';
 import { atualizarExercicio, criarExercicio } from '../../api/exercicios';
-import { IconeArquivo, IconeFechar, IconeNuvemUpload } from '../../componentes/icones';
+import { IconeFechar } from '../../componentes/icones';
 import { Modal } from '../../componentes/Modal';
+import { CampoUploadVideo } from './CampoUploadVideo';
 import { ModalConfirmacaoSaida } from './ModalConfirmacaoSaida';
 import type { Categoria, Exercicio } from '../../types/api';
-
-const FORMATOS_VIDEO_ACEITOS = 'video/mp4,video/webm,video/quicktime';
 
 type ModalFormularioExercicioProps = {
   exercicio?: Exercicio;
@@ -25,21 +24,18 @@ export function ModalFormularioExercicio({
   const editando = Boolean(exercicio);
   const [nome, setNome] = React.useState(exercicio?.nome ?? '');
   const [categoriaId, setCategoriaId] = React.useState(exercicio?.categoriaId ?? categorias[0]?.id ?? 0);
-  const [arquivoVideo, setArquivoVideo] = React.useState<File | null>(null);
-  const [arrastandoArquivo, setArrastandoArquivo] = React.useState(false);
+  const [videoFeminino, setVideoFeminino] = React.useState<File | null>(null);
+  const [videoMasculino, setVideoMasculino] = React.useState<File | null>(null);
+  const [ativo, setAtivo] = React.useState(exercicio?.ativo ?? true);
+  const [tentouSalvar, setTentouSalvar] = React.useState(false);
   const [modificado, setModificado] = React.useState(false);
   const [confirmandoSaida, setConfirmandoSaida] = React.useState(false);
   const [salvando, setSalvando] = React.useState(false);
   const [erro, setErro] = React.useState<string | null>(null);
-  const inputArquivoRef = React.useRef<HTMLInputElement>(null);
 
-  const selecionarArquivo = (arquivo: File | undefined | null) => {
-    if (!arquivo) {
-      return;
-    }
-    setArquivoVideo(arquivo);
-    setModificado(true);
-  };
+  // No cadastro os dois vídeos são obrigatórios; na edição, o que não for trocado continua o mesmo.
+  const faltaFeminino = !videoFeminino && !exercicio;
+  const faltaMasculino = !videoMasculino && !exercicio;
 
   const handleSubmit = async (evento: React.FormEvent) => {
     evento.preventDefault();
@@ -50,8 +46,10 @@ export function ModalFormularioExercicio({
       return;
     }
 
-    if (!arquivoVideo && !exercicio) {
-      setErro('Selecione o vídeo da execução do exercício.');
+    if (faltaFeminino || faltaMasculino) {
+      setTentouSalvar(true);
+      const faltando = [faltaFeminino ? 'avatar feminino' : null, faltaMasculino ? 'avatar masculino' : null].filter(Boolean);
+      setErro(`Envie o vídeo do ${faltando.join(' e do ')}. Os dois vídeos são obrigatórios.`);
       return;
     }
 
@@ -60,11 +58,13 @@ export function ModalFormularioExercicio({
       const dados = {
         nome,
         categoriaId: Number(categoriaId),
-        ...(arquivoVideo ? { video: arquivoVideo } : {}),
+        ...(videoFeminino ? { videoFeminino } : {}),
+        ...(videoMasculino ? { videoMasculino } : {}),
+        ...(exercicio ? { ativo } : {}),
       };
       const resultado = exercicio
         ? await atualizarExercicio(exercicio.id, dados)
-        : await criarExercicio(dados as typeof dados & { video: File });
+        : await criarExercicio({ ...dados, videoFeminino: videoFeminino!, videoMasculino: videoMasculino! });
       onSalvo(resultado);
       onFechar();
     } catch (erroCapturado) {
@@ -84,7 +84,7 @@ export function ModalFormularioExercicio({
 
   return (
     <>
-      <Modal onFechar={tentarFechar} largura={520}>
+      <Modal onFechar={tentarFechar} largura={620}>
         <form onSubmit={handleSubmit}>
         <div className="modal__cabecalho">
           <h2 className="modal__titulo">{editando ? 'Editar Exercício' : 'Cadastrar Novo Exercício'}</h2>
@@ -128,49 +128,55 @@ export function ModalFormularioExercicio({
           </label>
 
           <div className="campo">
-            Vídeo da Execução
-            <div
-              className={`area-upload${arrastandoArquivo ? ' area-upload--ativa' : ''}`}
-              onClick={() => inputArquivoRef.current?.click()}
-              onDragOver={(evento) => {
-                evento.preventDefault();
-                setArrastandoArquivo(true);
-              }}
-              onDragLeave={() => setArrastandoArquivo(false)}
-              onDrop={(evento) => {
-                evento.preventDefault();
-                setArrastandoArquivo(false);
-                selecionarArquivo(evento.dataTransfer.files[0]);
-              }}
-            >
-              {arquivoVideo ? (
-                <>
-                  <IconeArquivo className="area-upload__icone" />
-                  <span className="area-upload__texto">{arquivoVideo.name}</span>
-                  <span className="area-upload__dica">Clique para trocar o vídeo</span>
-                </>
-              ) : exercicio ? (
-                <>
-                  <IconeArquivo className="area-upload__icone" />
-                  <span className="area-upload__texto">Vídeo já cadastrado</span>
-                  <span className="area-upload__dica">Clique ou arraste para substituir</span>
-                </>
-              ) : (
-                <>
-                  <IconeNuvemUpload className="area-upload__icone" />
-                  <span className="area-upload__texto">Arraste e solte o vídeo da execução aqui</span>
-                  <span className="area-upload__dica">MP4, WebM ou MOV (Máx. 50MB)</span>
-                </>
-              )}
-              <input
-                ref={inputArquivoRef}
-                type="file"
-                accept={FORMATOS_VIDEO_ACEITOS}
-                className="area-upload__input"
-                onChange={(evento) => selecionarArquivo(evento.target.files?.[0])}
+            Vídeos da Execução
+            <span className="campo__dica">
+              {editando
+                ? 'Envie um novo arquivo só para o vídeo que quiser trocar; o outro continua o mesmo.'
+                : 'Os dois vídeos são obrigatórios. No app, o participante vê o vídeo do avatar que escolheu.'}
+            </span>
+            <div className="upload-avatares">
+              <CampoUploadVideo
+                rotulo="Avatar feminino"
+                arquivo={videoFeminino}
+                jaCadastrado={Boolean(exercicio)}
+                comErro={tentouSalvar && faltaFeminino}
+                onSelecionar={(arquivo) => {
+                  setVideoFeminino(arquivo);
+                  setModificado(true);
+                }}
+              />
+              <CampoUploadVideo
+                rotulo="Avatar masculino"
+                arquivo={videoMasculino}
+                jaCadastrado={Boolean(exercicio)}
+                comErro={tentouSalvar && faltaMasculino}
+                onSelecionar={(arquivo) => {
+                  setVideoMasculino(arquivo);
+                  setModificado(true);
+                }}
               />
             </div>
           </div>
+
+          {editando ? (
+            <label className="campo campo--checkbox">
+              <input
+                type="checkbox"
+                checked={ativo}
+                onChange={(evento) => {
+                  setAtivo(evento.target.checked);
+                  setModificado(true);
+                }}
+              />
+              Exercício ativo (disponível para novos treinos)
+            </label>
+          ) : null}
+          {editando && !ativo ? (
+            <span className="campo__dica">
+              Inativo, o exercício sai da seleção de novos treinos, mas continua nos treinos que já o usam e no
+              histórico das sessões.
+            </span>
+          ) : null}
 
           {erro ? <p className="pagina__erro">{erro}</p> : null}
         </div>

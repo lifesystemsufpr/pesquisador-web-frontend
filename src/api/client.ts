@@ -36,7 +36,12 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
-    const erro: ErroApi = payload?.error ? payload : { error: `Erro ${response.status}` };
+    // As rotas de categorias respondem { codigo, mensagem }; as demais, { error }.
+    const erro: ErroApi = payload?.error
+      ? payload
+      : typeof payload?.mensagem === 'string'
+        ? { error: payload.mensagem }
+        : { error: `Erro ${response.status}` };
     throw new ApiError(erro, response.status);
   }
 

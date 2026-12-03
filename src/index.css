@@ -793,6 +793,84 @@ body {
   display: none;
 }
 
+/* Exercício: um vídeo para cada gênero de avatar */
+
+.campo__dica {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--texto-secundario);
+}
+
+.upload-avatares {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 560px) {
+  .upload-avatares {
+    grid-template-columns: 1fr;
+  }
+}
+
+.upload-avatar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.upload-avatar__rotulo {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.upload-avatar .area-upload {
+  min-height: 132px;
+  justify-content: center;
+}
+
+.upload-avatar .area-upload__texto {
+  word-break: break-all;
+}
+
+.area-upload--preenchida {
+  border-style: solid;
+}
+
+.area-upload--erro {
+  border-color: var(--vermelho);
+  background: #fff6f6;
+}
+
+.seletor-avatar {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  margin-bottom: 12px;
+  border-radius: 9px;
+  background: var(--fundo);
+}
+
+.seletor-avatar__opcao {
+  border: none;
+  background: none;
+  padding: 7px 14px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto-secundario);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.seletor-avatar__opcao--ativa {
+  background: #ffffff;
+  color: var(--texto);
+  box-shadow: 0 1px 2px rgba(20, 24, 40, 0.1);
+}
+
 .modal__confirmacao {
   padding: 32px 24px 24px;
   text-align: center;
@@ -1378,4 +1456,41 @@ body {
     padding-left: 16px;
     padding-right: 16px;
   }
+}
+
+/* Item 33: exercício inativo e treino já realizado */
+
+.etiqueta-inativo {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fundo);
+  color: var(--texto-secundario);
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.treino-formulario__aviso-uso {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid #f3d9a4;
+  background: #fff8e8;
+  color: #6b4e12;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.modal__corpo .campo--checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  color: var(--texto);
+}
+
+.modal__corpo .campo--checkbox input {
+  width: 16px;
+  height: 16px;
 }
