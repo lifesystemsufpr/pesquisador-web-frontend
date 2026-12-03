@@ -164,12 +164,14 @@ export function EditarPesquisador() {
               valor={formulario.senha}
               onChange={atualizar('senha')}
               autoComplete="new-password"
+              obrigatorio={false}
             />
             <CampoSenha
               rotulo="Confirmar nova senha"
               valor={formulario.confirmacao}
               onChange={atualizar('confirmacao')}
               autoComplete="new-password"
+              obrigatorio={false}
             />
           </div>
           <p className="admin-formulario__dica">

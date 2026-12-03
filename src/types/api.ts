@@ -172,6 +172,12 @@ export type PesquisadorResumo = PesquisadorCadastrado;
 /** Sexo declarado no cadastro (dado demográfico da pesquisa; ver Painel do Pesquisador). */
 export type Sexo = 'FEMININO' | 'MASCULINO';
 
+/**
+ * Fase do programa como o backend envia/recebe (enum FaseTreino). Usada na fase
+ * inicial do cadastro do participante; a progressão automática continua a partir dela.
+ */
+export type FaseCodigo = 'INICIANTE' | 'INTERMEDIARIO' | 'AVANCADO';
+
 export interface CadastroParticipanteRequest {
   nome: string;
   cpf: string;
@@ -180,6 +186,7 @@ export interface CadastroParticipanteRequest {
   /** Formato "YYYY-MM-DD" (mesmo valor de um <input type="date">). */
   dataNascimento: string;
   sexo: Sexo;
+  faseInicial: FaseCodigo;
 }
 
 export interface AtualizarParticipanteRequest {
@@ -190,6 +197,7 @@ export interface AtualizarParticipanteRequest {
   senha?: string;
   dataNascimento: string;
   sexo: Sexo;
+  faseInicial: FaseCodigo;
 }
 
 export interface ParticipanteCadastrado {
@@ -201,6 +209,9 @@ export interface ParticipanteCadastrado {
   dataAdesao: string;
   dataNascimento: string | null;
   sexo: Sexo | null;
+  faseInicial: FaseCodigo;
+  /** Devolvida só pela edição (PATCH), já recalculada se a fase inicial mudou. */
+  faseAtual?: FaseCodigo;
 }
 
 /** Item retornado por GET /participantes. */
@@ -213,4 +224,7 @@ export interface ParticipanteResumo {
   dataAdesao: string;
   dataNascimento: string | null;
   sexo: Sexo | null;
+  faseInicial: FaseCodigo;
+  /** Fase em que o participante está agora (fase inicial + progressão pelos treinos). */
+  faseAtual: FaseCodigo;
 }

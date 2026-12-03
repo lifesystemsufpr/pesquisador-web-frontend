@@ -4,9 +4,10 @@ import { Link } from 'react-router-dom';
 import { ApiError } from '../../api/client';
 import { cadastrarParticipante } from '../../api/participantes';
 import { CampoSenha } from '../../componentes/CampoSenha';
-import type { ParticipanteCadastrado, Sexo } from '../../types/api';
+import type { FaseCodigo, ParticipanteCadastrado, Sexo } from '../../types/api';
 import { apenasDigitosCpf, cpfValido, formatarCpf } from '../../utils/cpf';
 import { validarEmail } from '../../utils/email';
+import { OPCOES_FASE } from '../../utils/fase';
 import { MENSAGEM_REGRA_SENHA, senhaAtendeRegra } from '../../utils/senha';
 
 const FORMULARIO_VAZIO = {
@@ -17,6 +18,7 @@ const FORMULARIO_VAZIO = {
   confirmacao: '',
   dataNascimento: '',
   sexo: '' as Sexo | '',
+  faseInicial: 'INICIANTE' as FaseCodigo,
 };
 
 /** Data de hoje em "YYYY-MM-DD", usada como limite máximo do campo de data de nascimento. */
@@ -80,6 +82,7 @@ export function CadastroParticipante() {
         senha: formulario.senha,
         dataNascimento: formulario.dataNascimento,
         sexo: formulario.sexo as Sexo,
+        faseInicial: formulario.faseInicial,
       });
       setCadastrado(participante);
     } catch (erroCapturado) {
@@ -186,6 +189,26 @@ export function CadastroParticipante() {
           </div>
           <p className="admin-formulario__dica">
             Esses dados são usados apenas nas análises agregadas do Painel do Pesquisador (idade e sexo).
+          </p>
+
+          <label className="campo">
+            Fase inicial
+            <select
+              value={formulario.faseInicial}
+              onChange={(evento) =>
+                setFormulario((atual) => ({ ...atual, faseInicial: evento.target.value as FaseCodigo }))
+              }
+              required
+            >
+              {OPCOES_FASE.map((opcao) => (
+                <option key={opcao.valor} value={opcao.valor}>
+                  {opcao.rotulo}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="admin-formulario__dica">
+            Fase em que o participante começa o programa. Depois, ele avança automaticamente ao concluir os níveis.
           </p>
 
           <div className="admin-formulario__grade">
